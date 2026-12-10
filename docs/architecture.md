@@ -1,0 +1,69 @@
+# SkillExchange — System Architecture & User Flow
+
+## System Architecture
+
+```mermaid
+flowchart TB
+    subgraph Client["Browser (Next.js App Router + React 19)"]
+        UI["UI Pages & Components\nTailwind · Radix · Framer Motion · Recharts"]
+        REC["Webcam Recorder\nMediaRecorder API + XHR Upload"]
+        AIUI["AI Drawer & /assistant\nSSE Stream Reader + Markdown"]
+    end
+
+    subgraph Server["Next.js Server (Vercel / Node.js)"]
+        MW["middleware.ts\nAuth, Onboarding & Admin Role Guard"]
+        RSC["Server Components\nSSR Data Loading via @supabase/ssr"]
+        PLAY["GET /api/videos/[id]/play\nAccess Check -> 1h Signed URL"]
+        AIAPI["POST /api/assistant\nZod · 20/hr Rate Limit · Tool Loop · SSE"]
+    end
+
+    subgraph Supabase["Supabase Platform"]
+        AUTH["Supabase Auth (JWT Cookies)"]
+        DB["PostgreSQL + RLS (18 Tables)\nTriggers · Views · SECURITY DEFINER RPCs"]
+        STG["Supabase Storage\nvideos (private) · thumbnails (public)"]
+    end
+
+    subgraph External["AI Provider (Server-Only)"]
+        GEM["Google Gemini REST API\nGEMINI_API_KEY (header-only)"]
+    end
+
+    UI --> MW --> RSC
+    UI --> PLAY
+    REC -->|Bearer JWT XHR| STG
+    AIUI -->|POST + SSE| AIAPI
+
+    RSC --> AUTH
+    RSC --> DB
+    PLAY --> DB
+    PLAY --> STG
+    AIAPI -->|User Session RLS| DB
+    AIAPI -->|Function Calling + Stream| GEM
+    AIAPI -.->|Fallback if key missing/error| DB
+```
+
+---
+
+## Core User Journey Flow
+
+```mermaid
+flowchart LR
+    A["Landing /"] --> B["Signup / Login"]
+    B --> C["3-Step Onboarding\nTrack · Language · 2 Trial Topics"]
+    C --> D["Dashboard\nStats · Leaderboard · Recommendations"]
+    D --> E["Skill Library /library\nTree Filter · Search · Credibility"]
+    E --> F["Video Player /video/[id]"]
+    F -->|Topic match & <2 trials| G["Free Trial Unlock"]
+    F -->|Has credits| H["Atomic Credit Unlock\n-10 Learner / +7 Uploader"]
+    F -->|Need topic help| I["AI Assistant Drawer\nStreaming + Video Cards"]
+    D --> J["Skill Tests /tests"]
+    J --> K["Timed MCQs (50 pts)\nServer-Graded"]
+    K --> L["Explanation Clip (50 pts)\nWebcam or Upload"]
+    L --> M["Admin Review /admin/review"]
+    M -->|Pass >= 60| N["Contributor Role + 50 Credits"]
+    N --> O["Upload Studio /upload\n+30 Held -> Released at 5 ratings >= 3.5"]
+```
+
+## Key Architectural Decisions
+- **Zero Trust Client:** Credit balances, test answers (`questions.correct_index`), role upgrades, and private videos are never trusted to client state—enforced in PostgreSQL RLS + `SECURITY DEFINER` RPCs.
+- **Session-Scoped AI Tools:** Every assistant tool runs through the authenticated user's `@supabase/ssr` client, ensuring the AI can never read another user's credits, chats, or private explanation videos.
+- **Graceful Degradation:** Rule-based SQL `recommend_videos()` powers both the Dashboard carousel and the AI assistant's offline fallback mode.

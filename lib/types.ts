@@ -1,0 +1,197 @@
+export type UserRole = "learner" | "contributor" | "admin";
+export type CategoryType = "board" | "level" | "subject" | "topic";
+export type VideoStatus = "pending" | "approved" | "rejected";
+export type VideoKind = "lesson" | "explanation";
+export type VideoAccessVia = "trial" | "credits";
+export type AttemptStatus = "in_progress" | "pending_review" | "passed" | "failed";
+export type CreditTxType =
+  | "test_reward"
+  | "upload_reward"
+  | "unlock_spend"
+  | "uploader_earning"
+  | "purchase";
+export type CreditTxStatus = "held" | "released";
+
+export interface Profile {
+  id: string;
+  full_name: string;
+  role: UserRole;
+  education_level: string | null;
+  language_pref: string;
+  onboarded: boolean;
+  created_at: string;
+}
+
+export interface Category {
+  id: string;
+  parent_id: string | null;
+  name: string;
+  type: CategoryType;
+  slug: string;
+}
+
+export interface CategoryTreeNode extends Category {
+  children: CategoryTreeNode[];
+}
+
+export interface VideoStats {
+  video_id: string;
+  avg_rating: number;
+  rating_count: number;
+  credibility_score: number;
+}
+
+export interface UploaderProfile {
+  id: string;
+  full_name: string;
+  role: UserRole;
+  approved_video_count: number;
+  uploader_credibility: number;
+}
+
+export interface VideoRecord {
+  id: string;
+  uploader_id: string;
+  category_id: string;
+  title: string;
+  description: string;
+  language: string;
+  storage_path: string;
+  thumbnail_url: string | null;
+  duration_sec: number;
+  status: VideoStatus;
+  kind?: VideoKind;
+  created_at: string;
+}
+
+export interface TestRecord {
+  id: string;
+  category_id: string;
+  title: string;
+  pass_mark: number;
+  difficulty: string;
+  time_limit_min: number;
+  created_at: string;
+}
+
+export interface QuestionClient {
+  id: string;
+  test_id: string;
+  text: string;
+  options: string[];
+}
+
+export interface QuestionAdmin extends QuestionClient {
+  correct_index: number;
+}
+
+export interface AttemptRecord {
+  id: string;
+  user_id: string;
+  test_id: string;
+  mcq_score: number;
+  explanation_video_id: string | null;
+  explanation_score: number | null;
+  total: number;
+  passed: boolean;
+  status: AttemptStatus;
+  started_at: string;
+  submitted_at: string | null;
+  admin_note: string | null;
+  created_at: string;
+}
+
+export interface CreditSummary {
+  user_id: string;
+  balance: number;
+  held: number;
+  total_earned: number;
+  total_spent: number;
+}
+
+export interface CreditTransaction {
+  id: string;
+  user_id: string;
+  amount: number;
+  type: CreditTxType;
+  status: CreditTxStatus;
+  ref_id: string | null;
+  created_at: string;
+}
+
+export interface CreditRule {
+  key: string;
+  value: number;
+  description: string;
+  updated_at?: string;
+}
+
+export interface LeaderboardEntry {
+  user_id: string;
+  full_name: string;
+  role: UserRole;
+  approved_videos: number;
+  avg_credibility: number;
+  total_ratings: number;
+}
+
+export interface VideoRef {
+  video_id: string;
+  title: string;
+  language: string;
+  thumbnail_url: string | null;
+  duration_sec: number;
+  category_name?: string | null;
+  uploader_name?: string | null;
+  avg_rating?: number;
+  credibility_score?: number;
+  reason?: string;
+}
+
+export interface RecommendedVideo extends VideoRef {
+  description: string;
+  category_id: string;
+  subject_name: string | null;
+  root_name: string | null;
+  rating_count: number;
+  score: number;
+}
+
+export interface ChatConversation {
+  id: string;
+  user_id: string;
+  title: string;
+  created_at: string;
+}
+
+export interface ChatMessage {
+  id: string;
+  conversation_id: string;
+  role: "user" | "assistant";
+  content: string;
+  video_refs: VideoRef[];
+  created_at: string;
+}
+
+export type AccessState = "unlocked" | "trial_eligible" | "locked";
+
+export interface EnrichedVideo extends VideoRecord {
+  stats: VideoStats;
+  uploader: UploaderProfile | null;
+  category: Category | null;
+  subject: Category | null;
+  root: Category | null;
+  access_state: AccessState;
+  access_via: VideoAccessVia | null;
+}
+
+export interface Playlist {
+  id: string;
+  user_id: string;
+  name: string;
+  created_at: string;
+}
+
+export interface PlaylistWithCount extends Playlist {
+  video_ids: string[];
+}
