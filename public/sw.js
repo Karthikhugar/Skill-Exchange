@@ -1,4 +1,4 @@
-const CACHE_NAME = "skillexchange-shell-v1";
+const CACHE_NAME = "skillexchange-shell-v2";
 const PRECACHE_URLS = [
   "/offline",
   "/manifest.webmanifest",

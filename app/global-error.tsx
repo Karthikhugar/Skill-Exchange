@@ -21,14 +21,27 @@ export default function GlobalError({
           <p className="mt-2 text-sm text-slate-400">
             {error?.message || "An unexpected application error occurred."}
           </p>
-          <button
-            type="button"
-            onClick={reset}
-            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500 cursor-pointer"
-          >
-            <RefreshCw className="h-4 w-4" />
-            Reload page
-          </button>
+          {error?.digest && (
+            <p className="mt-2 font-mono text-[11px] text-slate-500">
+              Error ID: {error.digest}
+            </p>
+          )}
+          <div className="mt-6 flex flex-wrap justify-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => reset()}
+              className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500 cursor-pointer"
+            >
+              <RefreshCw className="h-4 w-4" />
+              Reload page
+            </button>
+            <a
+              href="/"
+              className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-800/60 px-5 py-2.5 text-sm font-semibold text-slate-200 hover:bg-slate-800"
+            >
+              Go home
+            </a>
+          </div>
         </div>
       </body>
     </html>

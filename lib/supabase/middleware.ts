@@ -26,11 +26,29 @@ const AUTH_ROUTES = ["/login", "/signup"];
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request });
 
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const supabaseUrl = (process.env.NEXT_PUBLIC_SUPABASE_URL || "")
+    .trim()
+    .replace(/^['"]|['"]$/g, "");
+  const supabaseKey = (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "")
+    .trim()
+    .replace(/^['"]|['"]$/g, "");
   if (!supabaseUrl || !supabaseKey) {
     return supabaseResponse;
   }
+
+  const safeRedirect = (path: string, search?: Record<string, string>) => {
+    const base = process.env.NEXT_PUBLIC_SITE_URL?.trim()
+      ? buildSiteUrl(path)
+      : new URL(
+          path,
+          request.nextUrl.origin.replace(/\/\/0\.0\.0\.0(?=[:/]|$)/g, "//localhost")
+        ).toString();
+    const url = new URL(base);
+    if (search) {
+      Object.entries(search).forEach(([k, v]) => url.searchParams.set(k, v));
+    }
+    return NextResponse.redirect(url);
+  };
 
   const supabase = createServerClient(supabaseUrl, supabaseKey, {
     cookies: {
@@ -59,9 +77,13 @@ export async function updateSession(request: NextRequest) {
     },
   });
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  let user = null;
+  try {
+    const { data } = await supabase.auth.getUser();
+    user = data.user;
+  } catch {
+    user = null;
+  }
 
   const { pathname } = request.nextUrl;
   const isProtected = PROTECTED_PREFIXES.some(
@@ -73,9 +95,7 @@ export async function updateSession(request: NextRequest) {
 
   // Unauthenticated access to protected route -> /login
   if (!user && isProtected) {
-    const loginUrl = new URL(buildSiteUrl("/login"));
-    loginUrl.searchParams.set("next", pathname);
-    return NextResponse.redirect(loginUrl);
+    return safeRedirect("/login", { next: pathname });
   }
 
   if (user && (isProtected || isAuthRoute)) {
@@ -89,17 +109,15 @@ export async function updateSession(request: NextRequest) {
     const role = profile?.role ?? "learner";
 
     if (isAuthRoute) {
-      return NextResponse.redirect(
-        buildSiteUrl(onboarded ? "/dashboard" : "/onboarding")
-      );
+      return safeRedirect(onboarded ? "/dashboard" : "/onboarding");
     }
 
     if (!onboarded && pathname !== "/onboarding") {
-      return NextResponse.redirect(buildSiteUrl("/onboarding"));
+      return safeRedirect("/onboarding");
     }
 
     if (onboarded && pathname === "/onboarding") {
-      return NextResponse.redirect(buildSiteUrl("/dashboard"));
+      return safeRedirect("/dashboard");
     }
 
     // /admin requires BOTH DB role='admin' AND valid signed admin session cookie
@@ -108,7 +126,7 @@ export async function updateSession(request: NextRequest) {
       const hasValidAdminCookie =
         role === "admin" && (await verifyAdminSession(adminCookie, user.id));
       if (!hasValidAdminCookie) {
-        return NextResponse.redirect(buildSiteUrl("/dashboard"));
+        return safeRedirect("/dashboard");
       }
     }
   }

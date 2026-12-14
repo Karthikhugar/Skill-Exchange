@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: "SkillExchange",
     description:
       "Learn a skill. Prove it. Earn by teaching it. Peer-verified lessons, assessments, and verifiable certificates.",
-    start_url: "/dashboard",
+    start_url: "/",
     scope: "/",
     display: "standalone",
     background_color: "#0F172A",

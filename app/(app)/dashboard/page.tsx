@@ -49,7 +49,7 @@ export default async function DashboardPage() {
     { data: userStats },
     { data: badgeProgress },
   ] = await Promise.all([
-    supabase.from("profiles").select("*").eq("id", user.id).single(),
+    supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
     supabase
       .from("user_credit_summary")
       .select("*")
@@ -165,9 +165,9 @@ export default async function DashboardPage() {
       leaderboard={(leaderboard ?? []) as LeaderboardEntry[]}
       myUploads={(myUploads ?? []) as VideoRecord[]}
       myUploadRewards={(myUploadRewards ?? []) as CreditTransaction[]}
-      recommendedVideos={(recommendedVideos ?? []) as RecommendedVideo[]}
+      recommendedVideos={(Array.isArray(recommendedVideos) ? recommendedVideos : []) as RecommendedVideo[]}
       userStats={fallbackStats}
-      badgeProgress={(badgeProgress ?? []) as BadgeProgress[]}
+      badgeProgress={(Array.isArray(badgeProgress) ? badgeProgress : []) as BadgeProgress[]}
     />
   );
 }
