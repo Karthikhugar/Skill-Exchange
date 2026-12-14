@@ -32,23 +32,31 @@ export default async function AdminLayout({
     redirect("/dashboard");
   }
 
-  const [{ count: pendingVideos }, { count: pendingExplanations }] =
-    await Promise.all([
-      supabase
-        .from("videos")
-        .select("id", { count: "exact", head: true })
-        .eq("status", "pending")
-        .eq("kind", "lesson"),
-      supabase
-        .from("attempts")
-        .select("id", { count: "exact", head: true })
-        .eq("status", "pending_review"),
-    ]);
+  const [
+    { count: pendingVideos },
+    { count: pendingExplanations },
+    { count: openFraud },
+  ] = await Promise.all([
+    supabase
+      .from("videos")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "pending")
+      .eq("kind", "lesson"),
+    supabase
+      .from("attempts")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "pending_review"),
+    supabase
+      .from("fraud_flags")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "open"),
+  ]);
 
   return (
     <div className="space-y-6">
       <AdminNav
         pendingCount={(pendingVideos ?? 0) + (pendingExplanations ?? 0)}
+        openFraudCount={openFraud ?? 0}
       />
       {children}
     </div>

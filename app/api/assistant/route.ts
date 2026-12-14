@@ -1,6 +1,8 @@
+import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { isLocale, LOCALE_COOKIE, localeToLanguagePref } from "@/lib/i18n";
 import {
   buildFallbackReply,
   GEMINI_TOOL_DECLARATIONS,
@@ -177,11 +179,17 @@ export async function POST(request: Request) {
     collectedVideos,
   };
 
-  const apiKey = process.env.GEMINI_API_KEY;
-  const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+  const cookieStore = await cookies();
+  const cookieLocaleRaw = cookieStore.get(LOCALE_COOKIE)?.value;
+  const activeLanguage = isLocale(cookieLocaleRaw)
+    ? localeToLanguagePref(cookieLocaleRaw)
+    : profile?.language_pref || "English";
+
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  const model = process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite";
   const systemPrompt = buildSystemPrompt({
     userName: profile?.full_name || "Learner",
-    languagePref: profile?.language_pref || "English",
+    languagePref: activeLanguage,
     role: profile?.role || "learner",
     educationLevel: profile?.education_level ?? null,
     videoContext,
@@ -205,9 +213,11 @@ export async function POST(request: Request) {
 
       let finalText = "";
       let usedFallback = false;
+      let fallbackReason: "missing_key" | "api_error" = "api_error";
 
       try {
         if (!apiKey) {
+          fallbackReason = "missing_key";
           throw new Error("MISSING_KEY");
         }
 
@@ -237,7 +247,7 @@ export async function POST(request: Request) {
               tools: [{ functionDeclarations: GEMINI_TOOL_DECLARATIONS }],
               generationConfig: {
                 temperature: 0.4,
-                maxOutputTokens: 900,
+                maxOutputTokens: 2048,
               },
             }),
             signal: request.signal,
@@ -310,7 +320,7 @@ export async function POST(request: Request) {
                 contents,
                 generationConfig: {
                   temperature: 0.4,
-                  maxOutputTokens: 900,
+                  maxOutputTokens: 2048,
                 },
               }),
               signal: request.signal,
@@ -355,7 +365,12 @@ export async function POST(request: Request) {
       } catch (err) {
         if (!request.signal.aborted) {
           usedFallback = true;
-          finalText = await buildFallbackReply(message, toolCtx, videoContext);
+          finalText = await buildFallbackReply(
+            message,
+            toolCtx,
+            videoContext,
+            fallbackReason
+          );
           const words = finalText.split(/(\s+)/);
           for (let i = 0; i < words.length; i += 10) {
             send("delta", { text: words.slice(i, i + 10).join("") });

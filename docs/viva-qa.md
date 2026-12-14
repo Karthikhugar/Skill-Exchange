@@ -1,4 +1,4 @@
-# SkillExchange — College Viva Q&A (20 Questions)
+# SkillExchange — College Viva Q&A (40 Questions)
 
 1. **What problem does SkillExchange solve?**
    Students struggle to find concise, peer-verified explanations in Indian regional languages without paying steep subscription fees. SkillExchange lets learners try 2 topics free, prove mastery via assessments, and earn credits by teaching others.
@@ -59,3 +59,63 @@
 
 20. **How can the platform scale its economy without redeploying code?**
     All economy parameters (`test_pass_reward`, `unlock_cost`, `upload_held_reward`, `release_min_avg`, `release_min_count`, `uploader_share_pct`) live in the `credit_rules` table and are read dynamically by PostgreSQL functions and triggers. Admins can tune any rule live from `/admin/credits`.
+
+21. **How is XP idempotency guaranteed so users cannot farm XP by repeating actions?**
+    `xp_events` enforces two partial unique indexes: `uq_xp_events_ref(user_id, type, ref_id)` prevents duplicate XP for the same video unlock, rating, test pass, or approved upload, and `uq_xp_events_daily(user_id, type, day_key)` guarantees `touch_activity()` awards daily check-in XP at most once per calendar day.
+
+22. **How are streaks and levels calculated and protected from client tampering?**
+    `touch_activity()` increments `current_streak` when `last_active_date = CURRENT_DATE - 1`, resets it to `1` after a gap while preserving `longest_streak`, and computes `level = FLOOR(SQRT(xp / 50.0)) + 1` via `calc_level()`. `user_stats`, `xp_events`, and `user_badges` have read-only client RLS so only `SECURITY DEFINER` triggers/RPCs can mutate them.
+
+23. **How does SkillExchange detect and mitigate rating fraud rings?**
+    Database triggers first block self-rating and self-unlocking outright (`trg_block_self_rating`, `trg_block_self_unlock`). Three SQL views (`suspicious_rating_pairs`, `rapid_raters`, `concentrated_raters`) detect mutual 5-star rings, burst raters (>10 ratings in 10 min), and concentrated raters; `scan_fraud()` records idempotent `fraud_flags` using a unique `fingerprint`, and once an admin marks a flag `actioned`, `video_stats` automatically excludes all ratings from that user.
+
+24. **What does "Freeze held credits" do when fraud is confirmed?**
+    The admin-only RPC `freeze_held_credits(user_id)` atomically updates all `status = 'held'` rows in `credit_transactions` for that user to `status = 'frozen'` (an added `credit_tx_status` enum value). Frozen credits cannot be released by the rating trigger and never count toward `credit_wallets.balance`.
+
+25. **How are verifiable certificates secured against forgery and PII leaks?**
+    `issue_certificate(attempt_id)` is a `SECURITY DEFINER` RPC that verifies `attempt.user_id = auth.uid()` and `passed = TRUE`, mints a unique 10-character code from an unambiguous 31-char alphabet (excluding `0/O/1/I/L`), and enforces `UNIQUE(attempt_id)`. Public verification (`verify_certificate(code)`) is executable by `anon` and returns strictly public fields (`status`, `code`, `recipient_name`, `skill_title`, `score`, `issued_at`) — never user IDs, emails, or internal revocation reasons — and `/verify/[code]` is IP rate-limited.
+
+26. **How are certificate PDFs and QR codes generated?**
+    `/api/certificates/[code]/pdf` generates a landscape A4 PDF entirely server-side using `pdf-lib` and embeds a scannable PNG QR code created with `qrcode` pointing to `{NEXT_PUBLIC_SITE_URL}/verify/{code}`. Revoked or non-existent codes are rejected before PDF generation.
+
+27. **How does Contributor Studio track watch time without counting self-views or leaking other creators' data?**
+    The video player sends a playback heartbeat every 15 seconds to `record_video_view(video_id, session_id, watched_seconds)`, which upserts `video_views` on `(video_id, viewer_id, session_id)` and immediately returns `self_view_ignored` when `viewer_id = video.uploader_id`. RLS on `video_views` restricts `SELECT` strictly to the video's uploader or admins, and `contributor_analytics(user_id, days)` rejects cross-user calls by non-admins.
+
+28. **How does the PWA stay safe with authentication and strict CSP?**
+    `public/sw.js` caches only static assets (`/_next/static/*`, `/icons/*`, `/manifest.webmanifest`) and the `/offline` fallback page, while explicitly bypassing `/api/*`, `/auth/*`, `/admin/*`, `/login`, `/signup`, and cross-origin Supabase requests so authenticated or dynamic data is never cached stale. `next.config.ts` keeps strict CSP intact by adding `worker-src 'self'` and `manifest-src 'self'`.
+
+29. **How does AI feedback on explanation videos keep a human admin in the loop?**
+    `/api/explanation-feedback` generates a suggested score (`0–50`), 4 rubric scores (`clarity`, `accuracy`, `structure`, `depth`), strengths, and improvements, and saves them to `explanation_ai_feedback`. In `/admin/review`, clicking `"Apply suggestion"` only fills the slider—it never auto-submits, and the UI states `"AI suggestion. Admin decision is final."`
+
+30. **How does `/api/explanation-feedback` handle large explanation videos?**
+    Videos up to `~19 MB` are base64-encoded inline in the Gemini `generateContent` request for lowest latency. Larger videos (up to `100 MB`) automatically use the resumable Gemini Files API, poll until `state === "ACTIVE"`, run evaluation, and delete the remote file in a `finally` block.
+
+31. **How do you prevent malformed or prompt-injected AI grading responses?**
+    The prompt explicitly isolates video speech/visuals as untrusted student data, requests `responseMimeType: "application/json"`, and validates the parsed output with a strict Zod schema (`suggested_score` 0–50, each rubric criterion 0–10, bounded string arrays) before writing to PostgreSQL.
+
+32. **When can a learner see AI feedback on their explanation video?**
+    RLS on `explanation_ai_feedback` allows learners to `SELECT` only rows whose joined `attempts` record belongs to `auth.uid()` AND has `status IN ('passed', 'failed')`. While `pending_review`, only admins can view the AI suggestion.
+
+33. **What happens to explanation grading if `GEMINI_API_KEY` is missing or the API times out?**
+    `/api/explanation-feedback` returns a clear non-fatal error message (`503`/`502`/`504`) displayed as an inline notice in `/admin/review`, while the manual 0–50 slider, feedback textarea, and `score_explanation()` submission continue working normally.
+
+34. **Why did you build a custom lightweight i18n layer instead of URL-prefixed locale routes?**
+    A dictionary-based `lib/i18n/{en,hi,kn}.ts` system with `useT()` and server `getT()` switches English, Hindi, and Kannada instantaneously without duplicating routes, breaking deep links (`/verify/[code]`, `/video/[id]`), or complicating middleware auth redirects.
+
+35. **How is the user's selected UI language persisted across sessions and devices?**
+    Selecting a language in the navbar or landing switcher updates React context immediately, writes the `se_locale` cookie (1-year `SameSite=Lax`) for instant SSR/unauthenticated persistence, and silently syncs `profiles.language_pref` in Supabase when signed in.
+
+36. **How do you ensure Hindi (Devanagari) and Kannada scripts render crisply across OSes?**
+    `app/layout.tsx` loads `Noto_Sans_Devanagari` and `Noto_Sans_Kannada` via `next/font/google` (self-hosted at build time with `display: "swap"`) and appends their CSS variables to `--font-sans` and `--font-display` in `app/globals.css`.
+
+37. **How does switching the UI language affect the Study Assistant?**
+    `/api/assistant` checks the `se_locale` cookie (falling back to `profiles.language_pref`) and injects the active language into the Gemini system prompt so answers naturally switch to English, Hindi, or Kannada.
+
+38. **How is the Admin Control Centre protected beyond a database role flag?**
+    Signing into `/admin` requires two factors: `profiles.role = 'admin'` in PostgreSQL AND entering the server-only `ADMIN_ACCESS_KEY` in the collapsed `"Have an access key?"` login field, which mints an HMAC-signed `httpOnly` 8-hour cookie verified in both `middleware.ts`, `admin/layout.tsx`, and `/api/explanation-feedback`.
+
+39. **How did you verify Row Level Security across all 27 tables?**
+    A transactional PostgreSQL audit script queries `pg_tables` to confirm `rowsecurity = true` on all 27 public tables, then switches roles (`SET LOCAL ROLE anon` / `authenticated` with learner, contributor, and admin JWT claims) to assert blocked cross-user reads, blocked wallet/role tampering, and blocked admin RPCs before rolling back.
+
+40. **How do you prevent secret leaks in Next.js client bundles and Git history?**
+    All sensitive values (`GEMINI_API_KEY`, `ADMIN_ACCESS_KEY`, `ADMIN_SESSION_SECRET`) omit the `NEXT_PUBLIC_` prefix, live strictly in `.env.local` (confirmed gitignored via `git check-ignore`), are read only inside Node.js route handlers/server modules, and are never logged or sent in query strings.

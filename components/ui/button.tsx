@@ -18,17 +18,17 @@ export interface ButtonProps
 
 const variantStyles: Record<ButtonVariant, string> = {
   primary:
-    "bg-primary text-primary-foreground shadow-xs hover:bg-indigo-700 dark:hover:bg-indigo-500 active:scale-[0.98]",
+    "bg-indigo-600/88 dark:bg-indigo-500/85 backdrop-blur-md text-white border border-white/25 shadow-[inset_0_1.5px_0_rgba(255,255,255,0.38),0_8px_22px_-6px_rgba(79,70,229,0.55)] hover:bg-indigo-600 dark:hover:bg-indigo-500 hover:-translate-y-[1px] hover:shadow-[inset_0_1.5px_0_rgba(255,255,255,0.45),0_12px_26px_-6px_rgba(79,70,229,0.65)] active:translate-y-0 active:scale-[0.97]",
   cta:
-    "bg-primary text-primary-foreground shadow-xs hover:bg-indigo-700 dark:hover:bg-indigo-500 active:scale-[0.98]",
+    "bg-indigo-600/88 dark:bg-indigo-500/85 backdrop-blur-md text-white border border-white/25 shadow-[inset_0_1.5px_0_rgba(255,255,255,0.38),0_8px_22px_-6px_rgba(79,70,229,0.55)] hover:bg-indigo-600 dark:hover:bg-indigo-500 hover:-translate-y-[1px] active:translate-y-0 active:scale-[0.97]",
   secondary:
-    "bg-secondary text-secondary-foreground border border-border hover:bg-secondary/80 active:scale-[0.98]",
+    "glass-pill text-secondary-foreground border hover:brightness-105 hover:-translate-y-[1px] active:translate-y-0 active:scale-[0.97]",
   outline:
-    "border border-border bg-card text-foreground hover:bg-secondary/60 active:scale-[0.98]",
+    "glass-pill text-foreground border hover:border-primary/50 hover:brightness-105 hover:-translate-y-[1px] active:translate-y-0 active:scale-[0.97]",
   ghost:
-    "bg-transparent text-foreground hover:bg-secondary/70 active:scale-[0.98]",
+    "bg-transparent text-foreground hover:bg-white/30 dark:hover:bg-white/10 active:scale-[0.97]",
   danger:
-    "bg-rose-600 text-white hover:bg-rose-500 shadow-xs active:scale-[0.98]",
+    "bg-rose-600/88 backdrop-blur-md text-white border border-white/25 shadow-[inset_0_1.5px_0_rgba(255,255,255,0.35),0_8px_20px_-6px_rgba(225,29,72,0.5)] hover:bg-rose-500 hover:-translate-y-[1px] active:translate-y-0 active:scale-[0.97]",
 };
 
 const sizeStyles: Record<ButtonSize, string> = {

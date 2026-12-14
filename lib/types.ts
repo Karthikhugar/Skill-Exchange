@@ -10,7 +10,7 @@ export type CreditTxType =
   | "unlock_spend"
   | "uploader_earning"
   | "purchase";
-export type CreditTxStatus = "held" | "released";
+export type CreditTxStatus = "held" | "released" | "frozen";
 
 export interface Profile {
   id: string;
@@ -173,6 +173,63 @@ export interface ChatMessage {
   created_at: string;
 }
 
+export interface UserStats {
+  user_id: string;
+  xp: number;
+  level: number;
+  current_streak: number;
+  longest_streak: number;
+  last_active_date: string | null;
+}
+
+export interface XpEvent {
+  id: string;
+  user_id: string;
+  type: string;
+  xp: number;
+  ref_id: string | null;
+  created_at: string;
+}
+
+export interface BadgeProgress {
+  badge_id: string;
+  code: string;
+  name: string;
+  description: string;
+  icon: string;
+  criteria_text: string;
+  target_value: number;
+  current_value: number;
+  unlocked: boolean;
+  awarded_at: string | null;
+}
+
+export interface XpLeaderboardRow {
+  rank: number;
+  rank_change: number;
+  user_id: string;
+  full_name: string;
+  level: number;
+  xp: number;
+}
+
+export type FraudFlagType =
+  | "suspicious_rating_pair"
+  | "rapid_rater"
+  | "concentrated_rater";
+
+export type FraudFlagStatus = "open" | "dismissed" | "actioned";
+
+export interface FraudFlag {
+  id: string;
+  type: FraudFlagType;
+  user_id: string;
+  details: Record<string, unknown>;
+  status: FraudFlagStatus;
+  created_at: string;
+  resolved_at: string | null;
+}
+
 export type AccessState = "unlocked" | "trial_eligible" | "locked";
 
 export interface EnrichedVideo extends VideoRecord {
@@ -194,4 +251,91 @@ export interface Playlist {
 
 export interface PlaylistWithCount extends Playlist {
   video_ids: string[];
+}
+
+export interface CertificateRecord {
+  id: string;
+  user_id: string;
+  attempt_id: string;
+  test_id: string;
+  code: string;
+  score: number;
+  issued_at: string;
+  revoked: boolean;
+  revoked_reason: string | null;
+  revoked_at: string | null;
+  revoked_by: string | null;
+  test_title?: string;
+  topic_name?: string;
+  recipient_name?: string;
+}
+
+export interface PublicCertificateVerification {
+  status: "valid" | "revoked" | "not_found";
+  code?: string;
+  recipient_name?: string;
+  skill_title?: string;
+  score?: number;
+  issued_at?: string;
+}
+
+export interface ContributorAnalyticsSummary {
+  total_views: number;
+  period_views: number;
+  total_watch_seconds: number;
+  period_watch_seconds: number;
+  avg_rating: number;
+  total_ratings: number;
+  credits_earned: number;
+  credits_held: number;
+  total_videos: number;
+  approved_videos: number;
+}
+
+export interface ContributorVideoAnalytics {
+  id: string;
+  title: string;
+  status: VideoStatus;
+  language: string;
+  duration_sec: number;
+  created_at: string;
+  views: number;
+  period_views: number;
+  watch_seconds: number;
+  avg_watch_seconds: number;
+  avg_rating: number;
+  rating_count: number;
+  credibility_score: number;
+  credits_earned: number;
+  credits_held: number;
+  daily_views: { date: string; views: number }[];
+  rating_breakdown: { star: number; count: number }[];
+}
+
+export interface ContributorAnalytics {
+  days: number;
+  summary: ContributorAnalyticsSummary;
+  views_by_day: { date: string; views: number; watch_seconds: number }[];
+  rating_distribution: { star: number; count: number }[];
+  earnings_by_week: { week: string; credits: number }[];
+  videos: ContributorVideoAnalytics[];
+}
+
+export interface ExplanationAiRubric {
+  clarity: number;
+  accuracy: number;
+  structure: number;
+  depth: number;
+}
+
+export interface ExplanationAiFeedback {
+  id?: string;
+  attempt_id: string;
+  suggested_score: number;
+  rubric: ExplanationAiRubric;
+  strengths: string[];
+  improvements: string[];
+  summary: string;
+  model: string;
+  created_at: string;
 }

@@ -19,6 +19,8 @@ import type { Category, Profile } from "@/lib/types";
 import { getCategoryAncestry, indexCategories } from "@/lib/categories";
 import { cn, SUPPORTED_LANGUAGES } from "@/lib/utils";
 import { BrandLogo, ThemeToggle } from "@/components/shared/brand-logo";
+import { LanguageSwitcher } from "@/components/shared/language-switcher";
+import { useT } from "@/components/providers/i18n-provider";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
 import { ProgressBar } from "@/components/ui/popover";
@@ -42,6 +44,7 @@ export function OnboardingWizard({
 }) {
   const router = useRouter();
   const prefersReduced = useReducedMotion();
+  const { t } = useT();
 
   const [step, setStep] = React.useState<1 | 2 | 3>(1);
   const [fullName, setFullName] = React.useState(profile.full_name || "");
@@ -176,14 +179,15 @@ export function OnboardingWizard({
   const progress = celebrating ? 100 : (step / 3) * 100;
 
   return (
-    <div className="min-h-screen bg-background text-foreground brand-surface">
-      <header className="border-b border-border bg-card">
+    <div className="min-h-screen text-foreground brand-surface">
+      <header className="glass-chrome border-b">
         <div className="mx-auto flex h-16 max-w-4xl items-center justify-between px-4 sm:px-6">
           <BrandLogo />
           <div className="flex items-center gap-3">
             <span className="text-xs font-medium text-muted-foreground">
-              Step {step} of 3
+              {t("onboarding.stepOf", { step })}
             </span>
+            <LanguageSwitcher compact />
             <ThemeToggle />
           </div>
         </div>
@@ -248,15 +252,15 @@ export function OnboardingWizard({
                       Step 1 · About you
                     </div>
                     <h1 className="text-2xl font-bold tracking-tight">
-                      Tell us your name & academic track
+                      {t("onboarding.step1Title")}
                     </h1>
                     <p className="mt-1 text-sm text-muted-foreground">
-                      We use this to highlight the most relevant lessons first.
+                      {t("onboarding.step1Desc")}
                     </p>
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="onboarding-name">Full name</Label>
+                    <Label htmlFor="onboarding-name">{t("auth.fullName")}</Label>
                     <Input
                       id="onboarding-name"
                       value={fullName}
@@ -298,7 +302,7 @@ export function OnboardingWizard({
 
                   <div className="flex justify-end pt-2">
                     <Button size="lg" onClick={handleStep1Next}>
-                      Continue
+                      {t("common.next")}
                       <ArrowRight className="h-4 w-4" />
                     </Button>
                   </div>

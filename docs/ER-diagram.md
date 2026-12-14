@@ -1,6 +1,6 @@
 # SkillExchange — Entity-Relationship Diagram
 
-Complete final relational schema across all 18 `public` tables (plus `auth.users` managed by Supabase Auth).
+Complete final relational schema across all 27 `public` tables (plus `auth.users` managed by Supabase Auth).
 
 ```mermaid
 erDiagram
@@ -29,6 +29,20 @@ erDiagram
     PROFILES ||--o{ CHAT_CONVERSATIONS : "owns"
     CHAT_CONVERSATIONS ||--o{ CHAT_MESSAGES : "contains"
     PROFILES ||--o{ ASSISTANT_USAGE : "hourly rate limit"
+    PROFILES ||--|| USER_STATS : "1:1 XP & streaks"
+    PROFILES ||--o{ XP_EVENTS : "earns XP"
+    XP_RULES ||--o{ XP_EVENTS : "rule key"
+    PROFILES ||--o{ USER_BADGES : "earns"
+    BADGES ||--o{ USER_BADGES : "awarded as"
+    PROFILES ||--o{ FRAUD_FLAGS : "flagged user_id"
+    PROFILES ||--o{ FRAUD_FLAGS : "resolved_by admin"
+    PROFILES ||--o{ CERTIFICATES : "earns"
+    ATTEMPTS ||--o| CERTIFICATES : "1:1 passed attempt"
+    TESTS ||--o{ CERTIFICATES : "certifies"
+    PROFILES ||--o{ CERTIFICATES : "revoked_by admin"
+    VIDEOS ||--o{ VIDEO_VIEWS : "watched in"
+    PROFILES ||--o{ VIDEO_VIEWS : "viewer_id"
+    ATTEMPTS ||--o| EXPLANATION_AI_FEEDBACK : "1:1 AI rubric"
 
     PROFILES {
         uuid id PK
@@ -151,5 +165,81 @@ erDiagram
         uuid user_id PK,FK
         timestamptz window_start PK
         int count
+    }
+    XP_RULES {
+        text key PK
+        int xp
+        text description
+    }
+    XP_EVENTS {
+        uuid id PK
+        uuid user_id FK
+        text type FK
+        int xp
+        uuid ref_id
+        date day_key
+        timestamptz created_at
+    }
+    USER_STATS {
+        uuid user_id PK,FK
+        int xp
+        int level
+        int current_streak
+        int longest_streak
+        date last_active_date
+    }
+    BADGES {
+        uuid id PK
+        text code UK
+        text name
+        text icon
+        text criteria_text
+        int target_value
+    }
+    USER_BADGES {
+        uuid user_id PK,FK
+        uuid badge_id PK,FK
+        timestamptz awarded_at
+    }
+    FRAUD_FLAGS {
+        uuid id PK
+        text type
+        uuid user_id FK
+        jsonb details
+        text status
+        text fingerprint UK
+        uuid resolved_by FK
+    }
+    CERTIFICATES {
+        uuid id PK
+        uuid user_id FK
+        uuid attempt_id UK,FK
+        uuid test_id FK
+        text code UK
+        numeric score
+        timestamptz issued_at
+        boolean revoked
+        text revoked_reason
+        uuid revoked_by FK
+    }
+    VIDEO_VIEWS {
+        uuid id PK
+        uuid video_id FK
+        uuid viewer_id FK
+        int watched_seconds
+        text session_id
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    EXPLANATION_AI_FEEDBACK {
+        uuid id PK
+        uuid attempt_id UK,FK
+        int suggested_score
+        jsonb rubric
+        text[] strengths
+        text[] improvements
+        text summary
+        text model
+        timestamptz created_at
     }
 ```

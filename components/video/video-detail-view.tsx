@@ -57,6 +57,7 @@ import {
 import { PageMotion, StaggerGrid } from "@/components/shared/motion";
 import { VideoCard } from "@/components/shared/video-card";
 import { ErrorState } from "@/components/shared/data-states";
+import { useT } from "@/components/providers/i18n-provider";
 
 const PLAYBACK_SPEEDS = [0.75, 1, 1.25, 1.5, 2];
 
@@ -89,6 +90,7 @@ export function VideoDetailView({
 }) {
   const prefersReduced = useReducedMotion();
   const { openWithContext } = useAssistantDrawer();
+  const { t } = useT();
   const videoRef = React.useRef<HTMLVideoElement | null>(null);
   const [video, setVideo] = React.useState(initialVideo);
   const [hasAccess, setHasAccess] = React.useState(
@@ -150,6 +152,75 @@ export function VideoDetailView({
     }
   }, [playbackSpeed, playUrl]);
 
+  // Playback view recording + 15-second heartbeat (skip uploader's own views)
+  const sessionIdRef = React.useRef<string>("");
+  const watchedSecRef = React.useRef<number>(0);
+  const playStartedAtRef = React.useRef<number | null>(null);
+  const hasPlayedRef = React.useRef<boolean>(false);
+  const heartbeatTimerRef = React.useRef<ReturnType<typeof setInterval> | null>(
+    null
+  );
+
+  React.useEffect(() => {
+    sessionIdRef.current =
+      typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+        ? crypto.randomUUID()
+        : `sess_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+    watchedSecRef.current = 0;
+    playStartedAtRef.current = null;
+    hasPlayedRef.current = false;
+  }, [video.id]);
+
+  const flushViewHeartbeat = React.useCallback(() => {
+    if (isOwner || !hasAccess || !sessionIdRef.current) return;
+    if (playStartedAtRef.current !== null) {
+      const elapsed = (Date.now() - playStartedAtRef.current) / 1000;
+      if (elapsed > 0) {
+        watchedSecRef.current += elapsed;
+      }
+      playStartedAtRef.current = Date.now();
+    }
+    const seconds = Math.max(0, Math.round(watchedSecRef.current));
+    const supabase = createClient();
+    void supabase.rpc("record_video_view", {
+      p_video_id: video.id,
+      p_session_id: sessionIdRef.current,
+      p_watched_seconds: seconds,
+    });
+  }, [isOwner, hasAccess, video.id]);
+
+  const stopHeartbeatLoop = React.useCallback(
+    (flush: boolean) => {
+      if (heartbeatTimerRef.current) {
+        clearInterval(heartbeatTimerRef.current);
+        heartbeatTimerRef.current = null;
+      }
+      if (flush && hasPlayedRef.current) {
+        flushViewHeartbeat();
+      }
+      playStartedAtRef.current = null;
+    },
+    [flushViewHeartbeat]
+  );
+
+  const handleVideoPlay = React.useCallback(() => {
+    if (isOwner || !hasAccess) return;
+    hasPlayedRef.current = true;
+    playStartedAtRef.current = Date.now();
+    flushViewHeartbeat();
+    if (!heartbeatTimerRef.current) {
+      heartbeatTimerRef.current = setInterval(() => {
+        flushViewHeartbeat();
+      }, 15_000);
+    }
+  }, [isOwner, hasAccess, flushViewHeartbeat]);
+
+  React.useEffect(() => {
+    return () => {
+      stopHeartbeatLoop(true);
+    };
+  }, [stopHeartbeatLoop]);
+
   const handleUseTrial = async () => {
     setUnlocking(true);
     try {
@@ -167,7 +238,7 @@ export function VideoDetailView({
         access_state: "unlocked",
         access_via: "trial",
       }));
-      toast.success("Lesson unlocked with your free trial!");
+      toast.success("Lesson unlocked with your free trial (+5 XP)");
     } catch (err) {
       const msg =
         err instanceof Error
@@ -200,7 +271,7 @@ export function VideoDetailView({
         access_via: "credits",
       }));
       toast.success(
-        `Lesson unlocked for ${unlockCost} credits! Remaining balance: ${data?.balance ?? balance - unlockCost}`
+        `Lesson unlocked for ${unlockCost} credits (+5 XP). Balance: ${data?.balance ?? balance - unlockCost}`
       );
       setTimeout(() => setJustUnlockedBanner(false), 3500);
     } catch (err) {
@@ -248,7 +319,11 @@ export function VideoDetailView({
           },
         }));
       }
-      toast.success(`Rated ${stars} ${stars === 1 ? "star" : "stars"}`);
+      toast.success(
+        previous
+          ? `Updated rating to ${stars} ${stars === 1 ? "star" : "stars"}`
+          : `Rated ${stars} ${stars === 1 ? "star" : "stars"} (+2 XP)`
+      );
     } catch (err) {
       setUserRating(previous);
       toast.error(
@@ -366,7 +441,7 @@ export function VideoDetailView({
         <Button variant="ghost" size="sm" asChild className="-ml-2">
           <Link href="/library">
             <ArrowLeft className="h-4 w-4" />
-            Back to library
+            {t("video.backToLibrary")}
           </Link>
         </Button>
       </div>
@@ -450,6 +525,9 @@ export function VideoDetailView({
                       controls
                       controlsList="nodownload"
                       playsInline
+                      onPlay={handleVideoPlay}
+                      onPause={() => stopHeartbeatLoop(true)}
+                      onEnded={() => stopHeartbeatLoop(true)}
                       className="h-full w-full"
                     />
                   ) : null}
@@ -470,7 +548,7 @@ export function VideoDetailView({
                   </div>
                   <div className="flex items-center gap-1.5">
                     <Gauge className="h-3.5 w-3.5 text-indigo-400" />
-                    <span className="text-slate-400 mr-1">Speed:</span>
+                    <span className="text-slate-400 mr-1">{t("video.speed")}:</span>
                     {PLAYBACK_SPEEDS.map((spd) => (
                       <button
                         key={spd}
@@ -530,7 +608,7 @@ export function VideoDetailView({
                         onClick={handleUseTrial}
                       >
                         <Play className="h-4 w-4" />
-                        Use free trial ({trialsLeft}/2 left)
+                        {t("video.useFreeTrial", { left: trialsLeft })}
                       </Button>
                     )}
 
@@ -541,7 +619,7 @@ export function VideoDetailView({
                         onClick={() => setCreditConfirmOpen(true)}
                       >
                         <Coins className="h-4 w-4" />
-                        Unlock for {unlockCost} credits
+                        {t("video.unlockFor", { cost: unlockCost })}
                       </Button>
                     ) : (
                       <Button

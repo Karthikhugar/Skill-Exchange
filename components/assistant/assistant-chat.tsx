@@ -25,13 +25,7 @@ import { cn, formatDuration } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { MarkdownView } from "./markdown-view";
-
-const QUICK_REPLIES = [
-  "Recommend my next video",
-  "How do I earn credits?",
-  "What's my test status?",
-  "Explain this topic",
-];
+import { useT } from "@/components/providers/i18n-provider";
 
 function ChatVideoRefCard({
   video,
@@ -88,9 +82,11 @@ function ChatVideoRefCard({
   );
 }
 
+const EMPTY_MESSAGES: ChatMessage[] = [];
+
 export function AssistantChat({
   conversationId: controlledConvId,
-  initialMessages = [],
+  initialMessages = EMPTY_MESSAGES,
   prefill = "",
   videoContext = null,
   onClearVideoContext,
@@ -110,6 +106,16 @@ export function AssistantChat({
   const [convId, setConvId] = React.useState<string | undefined>(
     controlledConvId
   );
+  const { t } = useT();
+  const quickReplies = React.useMemo(
+    () => [
+      t("assistant.chipRecommend"),
+      t("assistant.chipCredits"),
+      t("assistant.chipTest"),
+      t("assistant.chipExplain"),
+    ],
+    [t]
+  );
   const [messages, setMessages] =
     React.useState<ChatMessage[]>(initialMessages);
   const [input, setInput] = React.useState(prefill);
@@ -124,8 +130,19 @@ export function AssistantChat({
 
   const abortRef = React.useRef<AbortController | null>(null);
   const bottomRef = React.useRef<HTMLDivElement | null>(null);
+  const lastSyncRef = React.useRef<{
+    convId: string | undefined;
+    initialMessages: ChatMessage[];
+  }>({ convId: controlledConvId, initialMessages });
 
   React.useEffect(() => {
+    if (
+      lastSyncRef.current.convId === controlledConvId &&
+      lastSyncRef.current.initialMessages === initialMessages
+    ) {
+      return;
+    }
+    lastSyncRef.current = { convId: controlledConvId, initialMessages };
     setConvId(controlledConvId);
     setMessages(initialMessages);
     setErrorText(null);
@@ -336,14 +353,13 @@ export function AssistantChat({
               <MessageSquare className="h-6 w-6" />
             </span>
             <h3 className="text-base font-bold text-foreground">
-              Study assistant
+              {t("assistant.title")}
             </h3>
             <p className="mt-1.5 max-w-sm text-xs leading-relaxed text-muted-foreground">
-              Ask about any topic in your syllabus, get personalized lesson
-              recommendations, or check your credits and skill test progress.
+              {t("assistant.subtitle")}
             </p>
             <div className="mt-5 flex flex-wrap justify-center gap-2">
-              {QUICK_REPLIES.map((q) => (
+              {quickReplies.map((q) => (
                 <button
                   key={q}
                   type="button"
@@ -493,7 +509,7 @@ export function AssistantChat({
       {/* Quick Reply Chips when conversation already started */}
       {messages.length > 0 && !streaming && (
         <div className="mt-3 flex gap-1.5 overflow-x-auto pb-1">
-          {QUICK_REPLIES.map((q) => (
+          {quickReplies.map((q) => (
             <button
               key={q}
               type="button"
@@ -526,7 +542,7 @@ export function AssistantChat({
                 sendMessage(input);
               }
             }}
-            placeholder="Ask about a topic, credits, tests, or next lesson..."
+            placeholder={t("assistant.placeholder")}
             aria-label="Message study assistant"
             className="max-h-32 min-h-[44px] w-full resize-none rounded-xl border border-input bg-background px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus-visible:border-indigo-500"
           />

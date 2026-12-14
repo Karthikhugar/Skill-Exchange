@@ -7,6 +7,7 @@ import {
 } from "@/lib/categories";
 import type {
   AttemptRecord,
+  BadgeProgress,
   Category,
   CreditSummary,
   CreditTransaction,
@@ -14,6 +15,7 @@ import type {
   Profile,
   RecommendedVideo,
   UploaderProfile,
+  UserStats,
   VideoAccessVia,
   VideoRecord,
   VideoStats,
@@ -44,6 +46,8 @@ export default async function DashboardPage() {
     { data: myUploads },
     { data: myUploadRewards },
     { data: recommendedVideos },
+    { data: userStats },
+    { data: badgeProgress },
   ] = await Promise.all([
     supabase.from("profiles").select("*").eq("id", user.id).single(),
     supabase
@@ -84,6 +88,8 @@ export default async function DashboardPage() {
       .eq("user_id", user.id)
       .eq("type", "upload_reward"),
     supabase.rpc("recommend_videos", { p_user_id: user.id, p_n: 6 }),
+    supabase.from("user_stats").select("*").eq("user_id", user.id).maybeSingle(),
+    supabase.rpc("get_my_badge_progress"),
   ]);
 
   if (!profile) redirect("/onboarding");
@@ -139,6 +145,15 @@ export default async function DashboardPage() {
     total_spent: 0,
   };
 
+  const fallbackStats: UserStats = (userStats as UserStats) ?? {
+    user_id: user.id,
+    xp: 0,
+    level: 1,
+    current_streak: 0,
+    longest_streak: 0,
+    last_active_date: null,
+  };
+
   return (
     <DashboardView
       profile={profile as Profile}
@@ -151,6 +166,8 @@ export default async function DashboardPage() {
       myUploads={(myUploads ?? []) as VideoRecord[]}
       myUploadRewards={(myUploadRewards ?? []) as CreditTransaction[]}
       recommendedVideos={(recommendedVideos ?? []) as RecommendedVideo[]}
+      userStats={fallbackStats}
+      badgeProgress={(badgeProgress ?? []) as BadgeProgress[]}
     />
   );
 }

@@ -14,6 +14,7 @@ import {
   XCircle,
 } from "lucide-react";
 import type { AttemptRecord, Category, TestRecord } from "@/lib/types";
+import { useT } from "@/components/providers/i18n-provider";
 import { cn } from "@/lib/utils";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -44,20 +45,19 @@ export function TestsListView({
   tests: EnrichedTestItem[];
   testPassReward: number;
 }) {
+  const { t } = useT();
   return (
     <PageMotion className="space-y-8">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-indigo-500">
-            Skill Assessments
+            {t("tests.eyebrow")}
           </p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
-            Prove your mastery &amp; become a Contributor
+            {t("tests.title")}
           </h1>
           <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-            Each assessment combines an MCQ check (50 pts) and a 1–3 minute
-            recorded explanation (50 pts). Pass to unlock Contributor upload
-            access and earn <strong className="text-foreground">+{testPassReward} credits</strong>.
+            {t("tests.subtitle")} (+{testPassReward} {t("common.credits")})
           </p>
         </div>
       </div>
@@ -70,15 +70,15 @@ export function TestsListView({
         />
       ) : (
         <StaggerGrid className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
-          {tests.map((t) => {
-            const latest = t.latestAttempt;
-            const passed = t.bestPassedAttempt;
+          {tests.map((tItem) => {
+            const latest = tItem.latestAttempt;
+            const passed = tItem.bestPassedAttempt;
 
             let statusBadge = (
               <Badge tone="outline">Not attempted</Badge>
             );
-            let ctaHref = `/tests/${t.id}`;
-            let ctaLabel = "Start test";
+            let ctaHref = `/tests/${tItem.id}`;
+            let ctaLabel = t("tests.startTest");
             let ctaIcon = <ArrowRight className="h-4 w-4" />;
 
             if (passed) {
@@ -88,8 +88,8 @@ export function TestsListView({
                   Passed · {Math.round(passed.total)}/100
                 </Badge>
               );
-              ctaHref = `/tests/${t.id}`;
-              ctaLabel = "View result";
+              ctaHref = `/tests/${tItem.id}`;
+              ctaLabel = t("tests.viewResult");
             } else if (latest?.status === "pending_review") {
               statusBadge = (
                 <Badge tone="warning" className="gap-1">
@@ -97,17 +97,17 @@ export function TestsListView({
                   Pending review
                 </Badge>
               );
-              ctaHref = `/tests/${t.id}/explain?attempt=${latest.id}`;
-              ctaLabel = "Review timeline";
+              ctaHref = `/tests/${tItem.id}/explain?attempt=${latest.id}`;
+              ctaLabel = t("tests.reviewTimeline");
             } else if (latest?.status === "in_progress") {
               statusBadge = (
                 <Badge tone="brand" className="gap-1">
                   <Video className="h-3 w-3" />
-                  MCQ {Math.round(latest.mcq_score)}/50 · Next: Video
+                  MCQ {Math.round(latest.mcq_score)}/50
                 </Badge>
               );
-              ctaHref = `/tests/${t.id}/explain?attempt=${latest.id}`;
-              ctaLabel = "Submit explanation";
+              ctaHref = `/tests/${tItem.id}/explain?attempt=${latest.id}`;
+              ctaLabel = t("tests.submitExplanation");
             } else if (latest?.status === "failed") {
               statusBadge = (
                 <Badge tone="danger" className="gap-1">
@@ -115,41 +115,41 @@ export function TestsListView({
                   Score {Math.round(latest.total)}/100
                 </Badge>
               );
-              ctaHref = `/tests/${t.id}`;
-              ctaLabel = "Review / Retake";
+              ctaHref = `/tests/${tItem.id}`;
+              ctaLabel = t("tests.reviewRetake");
               ctaIcon = <RotateCcw className="h-4 w-4" />;
             }
 
             return (
-              <StaggerCard key={t.id} className="h-full">
+              <StaggerCard key={tItem.id} className="h-full">
                 <Card
                   className={cn(
                     "flex h-full flex-col transition-all hover:border-indigo-500/40",
-                    t.matchesUserTopic && "ring-1 ring-indigo-500/25"
+                    tItem.matchesUserTopic && "ring-1 ring-indigo-500/25"
                   )}
                 >
                   <CardContent className="flex flex-1 flex-col p-6">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <Badge
-                        tone={DIFFICULTY_TONE[t.difficulty] ?? "outline"}
+                        tone={DIFFICULTY_TONE[tItem.difficulty] ?? "outline"}
                       >
-                        {t.difficulty}
+                        {tItem.difficulty}
                       </Badge>
-                      {t.matchesUserTopic && (
-                        <Badge tone="brand">Your topic</Badge>
+                      {tItem.matchesUserTopic && (
+                        <Badge tone="brand">{t("tests.yourTopic")}</Badge>
                       )}
                     </div>
 
-                    {t.root && t.topic && (
+                    {tItem.root && tItem.topic && (
                       <p className="mt-3 text-xs font-medium text-indigo-500 dark:text-indigo-400">
-                        {t.root.name}
-                        {t.subject ? ` · ${t.subject.name}` : ""} ·{" "}
-                        {t.topic.name}
+                        {tItem.root.name}
+                        {tItem.subject ? ` · ${tItem.subject.name}` : ""} ·{" "}
+                        {tItem.topic.name}
                       </p>
                     )}
 
                     <h2 className="mt-1.5 text-lg font-bold tracking-tight text-foreground">
-                      {t.title}
+                      {tItem.title}
                     </h2>
 
                     <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl bg-secondary/40 p-3 text-center text-xs">
@@ -159,7 +159,7 @@ export function TestsListView({
                           MCQs
                         </p>
                         <p className="mt-0.5 font-semibold text-foreground">
-                          {t.questionCount}
+                          {tItem.questionCount}
                         </p>
                       </div>
                       <div>
@@ -168,7 +168,7 @@ export function TestsListView({
                           Time
                         </p>
                         <p className="mt-0.5 font-semibold text-foreground">
-                          {t.time_limit_min}m
+                          {tItem.time_limit_min}m
                         </p>
                       </div>
                       <div>
@@ -177,7 +177,7 @@ export function TestsListView({
                           Pass
                         </p>
                         <p className="mt-0.5 font-semibold text-foreground">
-                          {t.pass_mark}%
+                          {tItem.pass_mark}%
                         </p>
                       </div>
                     </div>

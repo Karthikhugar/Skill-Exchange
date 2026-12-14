@@ -71,14 +71,14 @@ export function CommandPalette({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-slate-950/70 px-4 pt-[12vh] backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-slate-950/45 px-4 pt-[12vh] backdrop-blur-md"
       role="dialog"
       aria-modal="true"
       aria-label="Global search palette"
       onClick={() => onOpenChange(false)}
     >
       <div
-        className="w-full max-w-xl overflow-hidden rounded-2xl border border-border bg-card shadow-2xl"
+        className="glass-overlay w-full max-w-xl overflow-hidden rounded-3xl border"
         onClick={(e) => e.stopPropagation()}
       >
         <Command label="Search videos and topics" className="w-full">
@@ -151,6 +151,10 @@ export function CommandPalette({
                 { label: "Skill Library", href: "/library" },
                 { label: "Skill Tests", href: "/tests" },
                 { label: "Credit Wallet", href: "/wallet" },
+                { label: "Achievements", href: "/achievements" },
+                { label: "My Certificates", href: "/certificates" },
+                { label: "Leaderboard", href: "/leaderboard" },
+                { label: "Contributor Studio", href: "/studio" },
                 { label: "Study assistant", href: "/assistant" },
                 { label: "My Playlists", href: "/playlists" },
                 { label: "Upload Lesson", href: "/upload" },

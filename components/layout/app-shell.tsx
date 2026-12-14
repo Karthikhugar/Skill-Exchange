@@ -4,27 +4,38 @@ import * as React from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { motion } from "framer-motion";
 import {
   Award,
+  BarChart3,
   ChevronLeft,
   ChevronRight,
   Compass,
+  Download,
+  FileBadge2,
+  Flame,
   LayoutDashboard,
   ListVideo,
   LogOut,
+  Medal,
   MessageSquare,
   Search,
   Shield,
+  Trophy,
   Upload,
   User,
   Wallet,
 } from "lucide-react";
 import { toast } from "sonner";
-import type { Profile } from "@/lib/types";
-import { cn, getInitials, ROLE_LABELS } from "@/lib/utils";
+import { createClient } from "@/lib/supabase/client";
+import type { Profile, UserStats } from "@/lib/types";
+import { cn, getInitials, getLevelProgress, ROLE_LABELS } from "@/lib/utils";
 import { BrandLogo, ThemeToggle } from "@/components/shared/brand-logo";
+import { LanguageSwitcher } from "@/components/shared/language-switcher";
 import { CommandPalette } from "@/components/shared/command-palette";
 import { AssistantDrawerProvider } from "@/components/assistant/assistant-context";
+import { usePwaInstall } from "@/components/pwa/pwa-provider";
+import { useT } from "@/components/providers/i18n-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
@@ -45,10 +56,12 @@ interface NavItem {
 
 export function AppShell({
   profile,
+  initialStats,
   isAdminSession = false,
   children,
 }: {
   profile: Profile;
+  initialStats: UserStats;
   isAdminSession?: boolean;
   children: React.ReactNode;
 }) {
@@ -57,6 +70,46 @@ export function AppShell({
   const [collapsed, setCollapsed] = React.useState(false);
   const [paletteOpen, setPaletteOpen] = React.useState(false);
   const [signingOut, setSigningOut] = React.useState(false);
+  const [stats, setStats] = React.useState<UserStats>(initialStats);
+  const { canInstall, installing, promptInstall } = usePwaInstall();
+  const { t } = useT();
+
+  React.useEffect(() => {
+    setStats(initialStats);
+  }, [initialStats]);
+
+  // Daily activity check-in (idempotent per day in Postgres)
+  React.useEffect(() => {
+    let active = true;
+    const supabase = createClient();
+    supabase.rpc("touch_activity").then(({ data }) => {
+      if (!active || !data) return;
+      if (typeof data.total_xp === "number") {
+        setStats((prev) => ({
+          ...prev,
+          xp: data.total_xp,
+          level: data.level ?? prev.level,
+          current_streak: data.current_streak ?? prev.current_streak,
+          longest_streak: data.longest_streak ?? prev.longest_streak,
+        }));
+      }
+      if (data.awarded && data.xp_gained > 0) {
+        toast.success(
+          `+${data.xp_gained} XP · Daily check-in (${data.current_streak}-day streak)`
+        );
+      }
+      if (Array.isArray(data.new_badges) && data.new_badges.length > 0) {
+        data.new_badges.forEach((b: string) => {
+          toast.success(`Badge unlocked: ${b}`);
+        });
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const lvl = getLevelProgress(stats.xp);
 
   const canUpload =
     profile.role === "contributor" || profile.role === "admin";
@@ -64,44 +117,48 @@ export function AppShell({
 
   const navItems: NavItem[] = React.useMemo(() => {
     const base: NavItem[] = [
-      { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-      { label: "Library", href: "/library", icon: Compass },
-      { label: "Tests", href: "/tests", icon: Award },
-      { label: "Wallet", href: "/wallet", icon: Wallet },
-      { label: "Study assistant", href: "/assistant", icon: MessageSquare },
-      { label: "Playlists", href: "/playlists", icon: ListVideo },
+      { label: t("nav.dashboard"), href: "/dashboard", icon: LayoutDashboard },
+      { label: t("nav.library"), href: "/library", icon: Compass },
+      { label: t("nav.tests"), href: "/tests", icon: Award },
+      { label: t("nav.wallet"), href: "/wallet", icon: Wallet },
+      { label: t("nav.achievements"), href: "/achievements", icon: Medal },
+      { label: t("nav.certificates"), href: "/certificates", icon: FileBadge2 },
+      { label: t("nav.leaderboard"), href: "/leaderboard", icon: Trophy },
+      { label: t("nav.assistant"), href: "/assistant", icon: MessageSquare },
+      { label: t("nav.playlists"), href: "/playlists", icon: ListVideo },
     ];
     if (canUpload) {
-      base.push({ label: "Upload", href: "/upload", icon: Upload });
+      base.push({ label: t("nav.studio"), href: "/studio", icon: BarChart3 });
+      base.push({ label: t("nav.upload"), href: "/upload", icon: Upload });
     } else {
       base.push({
-        label: "Teach",
+        label: t("nav.teach"),
         href: "/upload",
         icon: Upload,
-        badge: "Test",
+        badge: t("nav.tests"),
       });
     }
     if (showAdminNav) {
-      base.push({ label: "Admin", href: "/admin", icon: Shield });
+      base.push({ label: t("nav.admin"), href: "/admin", icon: Shield });
     }
-    base.push({ label: "Profile", href: "/profile", icon: User });
+    base.push({ label: t("nav.profile"), href: "/profile", icon: User });
     return base;
-  }, [canUpload, showAdminNav]);
+  }, [canUpload, showAdminNav, t]);
 
   const mobileNavItems: NavItem[] = React.useMemo(() => {
     const items: NavItem[] = [
-      { label: "Home", href: "/dashboard", icon: LayoutDashboard },
-      { label: "Library", href: "/library", icon: Compass },
-      { label: "Tests", href: "/tests", icon: Award },
-      { label: "Wallet", href: "/wallet", icon: Wallet },
+      { label: t("nav.home"), href: "/dashboard", icon: LayoutDashboard },
+      { label: t("nav.library"), href: "/library", icon: Compass },
+      { label: t("nav.tests"), href: "/tests", icon: Award },
+      { label: t("nav.wallet"), href: "/wallet", icon: Wallet },
     ];
     if (showAdminNav) {
-      items.push({ label: "Admin", href: "/admin", icon: Shield });
+      items.push({ label: t("nav.admin"), href: "/admin", icon: Shield });
     } else {
-      items.push({ label: "Profile", href: "/profile", icon: User });
+      items.push({ label: t("nav.profile"), href: "/profile", icon: User });
     }
     return items;
-  }, [showAdminNav]);
+  }, [showAdminNav, t]);
 
   const handleSignOut = async () => {
     setSigningOut(true);
@@ -119,15 +176,15 @@ export function AppShell({
 
   return (
     <AssistantDrawerProvider>
-      <div className="min-h-screen bg-background text-foreground brand-surface">
+      <div className="min-h-screen text-foreground brand-surface">
         <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
         <AssistantDrawer />
 
-        {/* Desktop Sidebar */}
+        {/* Desktop Floating Glass Sidebar */}
         <aside
           aria-label="Primary navigation"
           className={cn(
-            "fixed inset-y-0 left-0 z-30 hidden flex-col border-r border-border bg-card transition-[width] duration-200 ease-out md:flex",
+            "glass-chrome fixed inset-y-3 left-3 z-30 hidden flex-col rounded-3xl border transition-[width] duration-200 ease-out md:flex",
             collapsed ? "w-20" : "w-64"
           )}
         >
@@ -163,16 +220,27 @@ export function AppShell({
                   aria-current={active ? "page" : undefined}
                   title={collapsed ? item.label : undefined}
                   className={cn(
-                    "flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors",
+                    "relative flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors duration-150",
                     active
-                      ? "bg-primary text-primary-foreground"
-                      : "text-muted-foreground hover:bg-secondary hover:text-foreground",
+                      ? "text-primary-foreground"
+                      : "text-muted-foreground hover:bg-secondary/80 hover:text-foreground",
                     collapsed && "justify-center px-2"
                   )}
                 >
-                  <Icon className="h-4 w-4 shrink-0" />
+                  {active && (
+                    <motion.span
+                      layoutId="sidebar-active-pill"
+                      transition={{
+                        type: "spring",
+                        stiffness: 420,
+                        damping: 32,
+                      }}
+                      className="absolute inset-0 rounded-xl bg-primary shadow-xs"
+                    />
+                  )}
+                  <Icon className="relative z-10 h-4 w-4 shrink-0" />
                   {!collapsed && (
-                    <span className="flex flex-1 items-center justify-between">
+                    <span className="relative z-10 flex flex-1 items-center justify-between">
                       <span>{item.label}</span>
                       {item.badge && !active && (
                         <Badge
@@ -206,7 +274,7 @@ export function AppShell({
 
           <div className="border-t border-border p-3">
             {!collapsed ? (
-              <div className="flex items-center gap-3 rounded-xl bg-secondary/60 p-2.5">
+              <div className="glass-pill flex items-center gap-3 rounded-xl border p-2.5">
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary text-xs font-bold text-primary-foreground">
                   {getInitials(profile.full_name)}
                 </div>
@@ -249,12 +317,12 @@ export function AppShell({
         {/* Main Column */}
         <div
           className={cn(
-            "flex min-h-screen flex-col transition-[padding] duration-200 ease-out pb-20 md:pb-6",
-            collapsed ? "md:pl-20" : "md:pl-64"
+            "flex min-h-screen flex-col transition-[padding] duration-200 ease-out pb-24 md:pb-6",
+            collapsed ? "md:pl-[104px]" : "md:pl-[280px]"
           )}
         >
-          {/* Top Bar */}
-          <header className="sticky top-0 z-20 border-b border-border bg-card">
+          {/* Floating Glass Top Bar */}
+          <header className="sticky top-3 z-20 mx-3 mt-3 rounded-2xl border glass-chrome sm:mx-6">
             <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
               <div className="flex items-center gap-2 md:hidden">
                 <Link href="/dashboard" aria-label="SkillExchange">
@@ -266,21 +334,58 @@ export function AppShell({
                 type="button"
                 onClick={() => setPaletteOpen(true)}
                 aria-label="Open quick search"
-                className="flex h-10 flex-1 max-w-md items-center justify-between gap-2 rounded-xl border border-input bg-background px-3.5 text-sm text-muted-foreground transition-colors hover:border-primary hover:text-foreground cursor-pointer"
+                className="glass-pill flex h-10 flex-1 max-w-md items-center justify-between gap-2 rounded-xl border px-3.5 text-sm text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground cursor-pointer"
               >
                 <span className="flex items-center gap-2 truncate">
                   <Search className="h-4 w-4 shrink-0" />
-                  <span className="truncate">Search lessons &amp; topics...</span>
+                  <span className="truncate">{t("nav.searchPlaceholder")}</span>
                 </span>
                 <kbd className="hidden rounded-md border border-border bg-secondary px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground sm:inline-block">
                   ⌘K
                 </kbd>
               </button>
 
-              <div className="flex items-center gap-2">
-                <Badge tone="brand" className="hidden sm:inline-flex">
+              <div className="flex items-center gap-2.5">
+                <Link
+                  href="/achievements"
+                  title={`Level ${lvl.level} · ${stats.xp} XP (${lvl.xpIntoLevel}/${lvl.xpForLevel} to next level)`}
+                  className="glass-pill hidden items-center gap-2.5 rounded-xl border px-2.5 py-1.5 transition-colors hover:border-primary/50 sm:flex"
+                >
+                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-600 dark:text-amber-400">
+                    <Flame className="h-3.5 w-3.5" />
+                    {stats.current_streak}d
+                  </span>
+                  <span className="h-3.5 w-px bg-border" />
+                  <span className="text-xs font-bold text-primary">
+                    Lv {lvl.level}
+                  </span>
+                  <div className="h-1.5 w-14 overflow-hidden rounded-full bg-secondary">
+                    <motion.div
+                      className="h-full rounded-full bg-primary"
+                      initial={false}
+                      animate={{ width: `${lvl.progressPct}%` }}
+                      transition={{ type: "spring", stiffness: 200, damping: 24 }}
+                    />
+                  </div>
+                </Link>
+                <Badge tone="brand" className="hidden lg:inline-flex">
                   {ROLE_LABELS[profile.role]}
                 </Badge>
+                {canInstall && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={promptInstall}
+                    loading={installing}
+                    aria-label={t("nav.installApp")}
+                    className="h-9 gap-1.5 px-2.5 text-xs"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    <span className="hidden sm:inline">{t("nav.installApp")}</span>
+                  </Button>
+                )}
+                <LanguageSwitcher compact />
                 <ThemeToggle />
               </div>
             </div>
@@ -291,10 +396,10 @@ export function AppShell({
           </main>
         </div>
 
-        {/* Mobile Bottom Tab Bar */}
+        {/* Floating Glass Mobile Bottom Dock */}
         <nav
           aria-label="Mobile navigation"
-          className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-around border-t border-border bg-card px-2 py-2 md:hidden"
+          className="glass-chrome fixed inset-x-3 bottom-3 z-30 flex items-center justify-around rounded-2xl border px-2 py-2 md:hidden"
         >
           {mobileNavItems.map((item) => {
             const Icon = item.icon;
@@ -308,12 +413,19 @@ export function AppShell({
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex flex-col items-center gap-0.5 rounded-xl px-3 py-1.5 text-[11px] font-medium transition-colors",
+                  "relative flex flex-col items-center gap-0.5 rounded-xl px-3 py-1.5 text-[11px] font-medium transition-colors",
                   active
                     ? "text-primary"
                     : "text-muted-foreground hover:text-foreground"
                 )}
               >
+                {active && (
+                  <motion.span
+                    layoutId="mobile-active-dot"
+                    transition={{ type: "spring", stiffness: 450, damping: 32 }}
+                    className="absolute -top-2 h-0.5 w-6 rounded-full bg-primary"
+                  />
+                )}
                 <Icon className="h-4 w-4" />
                 <span>{item.label}</span>
               </Link>

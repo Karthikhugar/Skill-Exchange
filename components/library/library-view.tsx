@@ -23,6 +23,7 @@ import { Slider } from "@/components/ui/popover";
 import { PageMotion, StaggerGrid } from "@/components/shared/motion";
 import { VideoCard } from "@/components/shared/video-card";
 import { EmptyState } from "@/components/shared/data-states";
+import { useT } from "@/components/providers/i18n-provider";
 
 type SortMode = "top_rated" | "newest" | "credibility";
 
@@ -39,6 +40,7 @@ export function LibraryView({
 }) {
   const searchParams = useSearchParams();
   const router = useRouter();
+  const { t } = useT();
 
   const [selectedCategoryId, setSelectedCategoryId] = React.useState<string>(
     searchParams.get("category") || ""
@@ -370,14 +372,13 @@ export function LibraryView({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-indigo-500">
-            Skill Library
+            {t("library.eyebrow")}
           </p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
-            Verified peer lessons
+            {t("library.title")}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Filter by board, subject, language, and recency-weighted credibility
-            score.
+            {t("library.subtitle")}
           </p>
         </div>
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -395,7 +396,7 @@ export function LibraryView({
           <Input
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
-            placeholder="Search by title, topic, subject, or contributor..."
+            placeholder={t("library.searchPlaceholder")}
             aria-label="Search library"
             className="pl-10 pr-9"
           />
@@ -419,7 +420,7 @@ export function LibraryView({
             className="lg:hidden h-11"
           >
             <SlidersHorizontal className="h-4 w-4" />
-            Filters
+            {t("library.filters")}
             {activeFilterCount > 0 && (
               <Badge tone="brand" className="ml-1 px-1.5 py-0">
                 {activeFilterCount}
@@ -437,7 +438,7 @@ export function LibraryView({
               onChange={(e) => setSortBy(e.target.value as SortMode)}
               className="h-11 rounded-xl border border-input bg-card px-3.5 text-sm font-medium text-foreground focus-visible:border-indigo-500"
             >
-              <option value="credibility">Sort: Credibility</option>
+              <option value="credibility">{t("library.sortBy")}: {t("library.sortCredibility")}</option>
               <option value="top_rated">Sort: Top rated</option>
               <option value="newest">Sort: Newest</option>
             </select>

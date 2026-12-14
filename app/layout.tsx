@@ -1,5 +1,10 @@
-import type { Metadata } from "next";
-import { DM_Sans, Nunito } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import {
+  DM_Sans,
+  Noto_Sans_Devanagari,
+  Noto_Sans_Kannada,
+  Nunito,
+} from "next/font/google";
 import { AppProviders } from "@/components/providers/app-providers";
 import "./globals.css";
 
@@ -14,6 +19,20 @@ const nunito = Nunito({
   subsets: ["latin"],
   weight: ["700", "800", "900"],
   variable: "--font-nunito",
+  display: "swap",
+});
+
+const notoDevanagari = Noto_Sans_Devanagari({
+  subsets: ["devanagari"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-noto-devanagari",
+  display: "swap",
+});
+
+const notoKannada = Noto_Sans_Kannada({
+  subsets: ["kannada"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-noto-kannada",
   display: "swap",
 });
 
@@ -37,6 +56,25 @@ export const metadata: Metadata = {
     description:
       "Peer-verified skill library across CBSE, ICSE, State boards, Commerce, Science, Law, and Engineering.",
   },
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "SkillExchange",
+  },
+  icons: {
+    icon: [
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: "/icons/icon-192.png",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#4F46E5" },
+    { media: "(prefers-color-scheme: dark)", color: "#0F172A" },
+  ],
 };
 
 const themeInitScript = `
@@ -62,13 +100,13 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${dmSans.variable} ${nunito.variable}`}
+      className={`${dmSans.variable} ${nunito.variable} ${notoDevanagari.variable} ${notoKannada.variable}`}
       suppressHydrationWarning
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body className="min-h-screen bg-background text-foreground font-sans antialiased selection:bg-indigo-500/25">
+      <body className="min-h-screen text-foreground font-sans antialiased selection:bg-indigo-500/25">
         <AppProviders>{children}</AppProviders>
       </body>
     </html>

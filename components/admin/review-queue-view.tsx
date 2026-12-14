@@ -3,18 +3,22 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import {
+  AlertCircle,
   Award,
   CheckCircle2,
   ClipboardCheck,
   Clock,
+  Cpu,
   Film,
   Globe,
+  RefreshCw,
   User,
   Video,
   XCircle,
 } from "lucide-react";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
+import type { ExplanationAiFeedback } from "@/lib/types";
 import { cn, formatDuration } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -45,6 +49,7 @@ export interface PendingExplanationItem {
   explanation_video_id: string | null;
   submitted_at: string;
   topic_name: string;
+  ai_feedback?: ExplanationAiFeedback | null;
 }
 
 function AdminVideoPlayer({ videoId }: { videoId: string | null }) {
@@ -134,12 +139,67 @@ export function ReviewQueueView({
   const [expScore, setExpScore] = React.useState<number>(35);
   const [submitting, setSubmitting] = React.useState(false);
 
+  const [aiFeedbackByAttempt, setAiFeedbackByAttempt] = React.useState<
+    Record<string, ExplanationAiFeedback>
+  >(() => {
+    const map: Record<string, ExplanationAiFeedback> = {};
+    initialExplanations.forEach((item) => {
+      if (item.ai_feedback) {
+        map[item.attempt_id] = item.ai_feedback;
+      }
+    });
+    return map;
+  });
+  const [generatingAi, setGeneratingAi] = React.useState(false);
+  const [aiError, setAiError] = React.useState<string | null>(null);
+
   const selectedVideo =
     videos.find((v) => v.id === selectedVideoId) ?? videos[0] ?? null;
   const selectedExplanation =
     explanations.find((e) => e.attempt_id === selectedAttemptId) ??
     explanations[0] ??
     null;
+
+  const activeAiFeedback = selectedExplanation
+    ? aiFeedbackByAttempt[selectedExplanation.attempt_id] ?? null
+    : null;
+
+  React.useEffect(() => {
+    setAiError(null);
+  }, [selectedAttemptId]);
+
+  const handleGenerateAiFeedback = async () => {
+    if (!selectedExplanation) return;
+    setGeneratingAi(true);
+    setAiError(null);
+    try {
+      const res = await fetch("/api/explanation-feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ attemptId: selectedExplanation.attempt_id }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || "Could not generate AI feedback");
+      }
+      if (data.feedback) {
+        setAiFeedbackByAttempt((prev) => ({
+          ...prev,
+          [selectedExplanation.attempt_id]: data.feedback as ExplanationAiFeedback,
+        }));
+        toast.success("AI rubric feedback ready");
+      }
+    } catch (err) {
+      const msg =
+        err instanceof Error
+          ? err.message
+          : "AI feedback failed. Manual grading still works.";
+      setAiError(msg);
+      toast.error(msg);
+    } finally {
+      setGeneratingAi(false);
+    }
+  };
 
   // Keyboard navigation through queue items (Up/Down when not typing)
   React.useEffect(() => {
@@ -532,12 +592,133 @@ export function ReviewQueueView({
                   </Card>
 
                   <Card className="h-fit">
-                    <CardHeader>
+                    <CardHeader className="flex flex-row items-center justify-between gap-3">
                       <CardTitle className="text-base">
                         Grade explanation (0–50)
                       </CardTitle>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={handleGenerateAiFeedback}
+                        loading={generatingAi}
+                        disabled={!selectedExplanation.explanation_video_id}
+                      >
+                        {activeAiFeedback ? (
+                          <RefreshCw className="h-3.5 w-3.5" />
+                        ) : (
+                          <Cpu className="h-3.5 w-3.5" />
+                        )}
+                        {activeAiFeedback
+                          ? "Regenerate AI feedback"
+                          : "Generate AI feedback"}
+                      </Button>
                     </CardHeader>
-                    <CardContent>
+                    <CardContent className="space-y-5">
+                      {aiError && (
+                        <div className="flex items-start gap-2.5 rounded-xl border border-amber-500/30 bg-amber-500/5 p-3 text-xs text-amber-700 dark:text-amber-300">
+                          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                          <span>{aiError}</span>
+                        </div>
+                      )}
+
+                      {activeAiFeedback && (
+                        <div className="space-y-3 rounded-2xl border border-indigo-500/30 bg-indigo-50/40 p-4 dark:bg-indigo-500/5">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                              <p className="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                                AI Rubric Review
+                              </p>
+                              <p className="text-[11px] text-muted-foreground">
+                                AI suggestion. Admin decision is final.
+                              </p>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <Badge tone="brand" className="font-bold">
+                                Suggested {activeAiFeedback.suggested_score}/50
+                              </Badge>
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="secondary"
+                                onClick={() => {
+                                  setExpScore(activeAiFeedback.suggested_score);
+                                  toast.info(
+                                    `Slider set to ${activeAiFeedback.suggested_score}/50. Review and submit when ready.`
+                                  );
+                                }}
+                              >
+                                Apply suggestion
+                              </Button>
+                            </div>
+                          </div>
+
+                          {/* 4 Rubric Bars */}
+                          <div className="grid grid-cols-2 gap-2.5">
+                            {(
+                              [
+                                ["Clarity", activeAiFeedback.rubric?.clarity ?? 0],
+                                ["Accuracy", activeAiFeedback.rubric?.accuracy ?? 0],
+                                ["Structure", activeAiFeedback.rubric?.structure ?? 0],
+                                ["Depth", activeAiFeedback.rubric?.depth ?? 0],
+                              ] as const
+                            ).map(([label, val]) => (
+                              <div key={label} className="space-y-1">
+                                <div className="flex justify-between text-[11px]">
+                                  <span className="text-muted-foreground">
+                                    {label}
+                                  </span>
+                                  <span className="font-semibold text-foreground">
+                                    {val}/10
+                                  </span>
+                                </div>
+                                <div className="h-1.5 overflow-hidden rounded-full bg-secondary">
+                                  <div
+                                    className="h-full rounded-full bg-primary"
+                                    style={{
+                                      width: `${Math.min(100, Math.max(0, Number(val) * 10))}%`,
+                                    }}
+                                  />
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+
+                          {activeAiFeedback.summary && (
+                            <p className="text-xs text-muted-foreground">
+                              {activeAiFeedback.summary}
+                            </p>
+                          )}
+
+                          <div className="grid grid-cols-1 gap-3 pt-1 sm:grid-cols-2">
+                            <div className="rounded-xl border border-border bg-card p-3">
+                              <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                                Strengths
+                              </p>
+                              <ul className="mt-1.5 space-y-1 text-xs text-foreground">
+                                {(activeAiFeedback.strengths ?? []).map(
+                                  (s, i) => (
+                                    <li key={i}>• {s}</li>
+                                  )
+                                )}
+                              </ul>
+                            </div>
+                            <div className="rounded-xl border border-border bg-card p-3">
+                              <p className="text-[11px] font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+                                Improvements
+                              </p>
+                              <ul className="mt-1.5 space-y-1 text-xs text-foreground">
+                                {(activeAiFeedback.improvements ?? []).map(
+                                  (imp, i) => (
+                                    <li key={i}>• {imp}</li>
+                                  )
+                                )}
+                              </ul>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+
                       <form
                         onSubmit={handleScoreExplanation}
                         className="space-y-5"

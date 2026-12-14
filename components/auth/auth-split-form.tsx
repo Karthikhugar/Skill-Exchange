@@ -18,6 +18,8 @@ import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
 import { buildSiteUrl } from "@/lib/site-url";
 import { BrandLogo, ThemeToggle } from "@/components/shared/brand-logo";
+import { LanguageSwitcher } from "@/components/shared/language-switcher";
+import { useT } from "@/components/providers/i18n-provider";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
 import { PageMotion } from "@/components/shared/motion";
@@ -26,6 +28,7 @@ export function AuthSplitForm({ mode }: { mode: "login" | "signup" }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const nextPath = searchParams.get("next");
+  const { t } = useT();
 
   const [fullName, setFullName] = React.useState("");
   const [email, setEmail] = React.useState("");
@@ -184,24 +187,25 @@ export function AuthSplitForm({ mode }: { mode: "login" | "signup" }) {
   };
 
   return (
-    <div className="grid min-h-screen grid-cols-1 gap-6 bg-background p-4 sm:p-6 lg:grid-cols-2">
+    <div className="brand-surface grid min-h-screen grid-cols-1 gap-6 p-4 sm:p-6 lg:grid-cols-2">
       {/* Left Form Card */}
-      <div className="flex flex-col justify-between rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-10">
+      <div className="glass-panel flex flex-col justify-between rounded-3xl border p-6 sm:p-10">
         <div className="flex items-center justify-between">
           <Link href="/" aria-label="SkillExchange Home">
             <BrandLogo />
           </Link>
-          <ThemeToggle />
+          <div className="flex items-center gap-2">
+            <LanguageSwitcher compact />
+            <ThemeToggle />
+          </div>
         </div>
 
         <PageMotion className="mx-auto my-auto w-full max-w-md py-8">
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-            {mode === "login" ? "Sign in to SkillExchange" : "Create your account"}
+            {mode === "login" ? t("auth.welcomeBack") : t("auth.createAccount")}
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            {mode === "login"
-              ? "Continue learning, taking skill tests, and managing your playlists."
-              : "Start with 2 free trial topics across English, Hindi, and Kannada."}
+            {mode === "login" ? t("auth.signInDesc") : t("auth.signUpDesc")}
           </p>
 
           {infoNotice && (
@@ -243,7 +247,7 @@ export function AuthSplitForm({ mode }: { mode: "login" | "signup" }) {
           <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
             {mode === "signup" && (
               <div className="space-y-1.5">
-                <Label htmlFor="full-name">Full name</Label>
+                <Label htmlFor="full-name">{t("auth.fullName")}</Label>
                 <div className="relative">
                   <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                   <Input
@@ -265,7 +269,7 @@ export function AuthSplitForm({ mode }: { mode: "login" | "signup" }) {
             )}
 
             <div className="space-y-1.5">
-              <Label htmlFor="email">Email address</Label>
+              <Label htmlFor="email">{t("auth.email")}</Label>
               <div className="relative">
                 <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
@@ -287,7 +291,7 @@ export function AuthSplitForm({ mode }: { mode: "login" | "signup" }) {
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="password">Password</Label>
+              <Label htmlFor="password">{t("auth.password")}</Label>
               <div className="relative">
                 <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
@@ -331,13 +335,13 @@ export function AuthSplitForm({ mode }: { mode: "login" | "signup" }) {
                     onClick={() => setShowAccessKey(true)}
                     className="text-xs font-medium text-muted-foreground hover:text-foreground underline-offset-4 hover:underline cursor-pointer"
                   >
-                    Have an access key?
+                    {t("auth.accessKeyToggle")}
                   </button>
                 ) : (
                   <div className="space-y-1.5 rounded-xl border border-border bg-secondary/35 p-3">
                     <div className="flex items-center justify-between">
                       <Label htmlFor="access-key" className="text-xs">
-                        Access key
+                        {t("auth.accessKeyLabel")}
                       </Label>
                       <button
                         type="button"

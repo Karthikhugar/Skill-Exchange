@@ -21,21 +21,30 @@ export function AssistantDrawer() {
   return (
     <>
       {/* Floating Study Assistant Trigger */}
-      <button
+      <motion.button
         type="button"
         onClick={() => setOpen(true)}
         aria-label="Open Study assistant"
-        className="fixed bottom-20 right-4 z-40 inline-flex items-center gap-2 rounded-full bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground shadow-lg transition-transform duration-150 ease-out hover:bg-indigo-700 active:scale-95 cursor-pointer md:bottom-6 md:right-6"
+        initial={prefersReduced ? false : { opacity: 0, y: 16, scale: 0.92 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        whileHover={prefersReduced ? undefined : { scale: 1.04, y: -2 }}
+        whileTap={prefersReduced ? undefined : { scale: 0.95 }}
+        transition={{ type: "spring", stiffness: 420, damping: 28 }}
+        className="fixed bottom-24 right-4 z-40 inline-flex items-center gap-2 rounded-full border border-white/30 bg-indigo-600/85 px-4 py-3 text-sm font-semibold text-white shadow-[inset_0_1.5px_0_rgba(255,255,255,0.42),0_12px_28px_-6px_rgba(79,70,229,0.6)] backdrop-blur-xl hover:bg-indigo-600 cursor-pointer md:bottom-6 md:right-6"
       >
         <MessageSquare className="h-4 w-4" />
         <span className="hidden sm:inline">Study assistant</span>
-      </button>
+      </motion.button>
 
       {/* Slide-over Panel */}
       <AnimatePresence>
         {open && (
-          <div
-            className="fixed inset-0 z-50 flex justify-end bg-slate-950/55"
+          <motion.div
+            initial={prefersReduced ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={prefersReduced ? undefined : { opacity: 0 }}
+            transition={{ duration: 0.18, ease: "easeOut" }}
+            className="fixed inset-0 z-50 flex justify-end bg-slate-950/40 backdrop-blur-sm"
             role="dialog"
             aria-modal="true"
             aria-label="Study assistant"
@@ -45,9 +54,9 @@ export function AssistantDrawer() {
               initial={prefersReduced ? false : { x: "100%" }}
               animate={{ x: 0 }}
               exit={prefersReduced ? undefined : { x: "100%" }}
-              transition={{ duration: 0.2, ease: "easeOut" }}
+              transition={{ type: "spring", stiffness: 360, damping: 34 }}
               onClick={(e) => e.stopPropagation()}
-              className="flex h-full w-full max-w-md flex-col border-l border-border bg-card p-5 shadow-2xl"
+              className="glass-overlay flex h-full w-full max-w-md flex-col border-l p-5"
             >
               <div className="mb-4 flex items-center justify-between border-b border-border pb-3">
                 <div className="flex items-center gap-2.5">
@@ -102,7 +111,7 @@ export function AssistantDrawer() {
                 />
               </div>
             </motion.div>
-          </div>
+          </motion.div>
         )}
       </AnimatePresence>
     </>

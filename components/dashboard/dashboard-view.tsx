@@ -12,7 +12,9 @@ import {
   Coins,
   Compass,
   Film,
+  Flame,
   Hourglass,
+  Medal,
   MessageSquare,
   Play,
   PlayCircle,
@@ -22,6 +24,7 @@ import {
 } from "lucide-react";
 import type {
   AttemptRecord,
+  BadgeProgress,
   Category,
   CreditSummary,
   CreditTransaction,
@@ -29,12 +32,19 @@ import type {
   LeaderboardEntry,
   Profile,
   RecommendedVideo,
+  UserStats,
   VideoRecord,
 } from "@/lib/types";
-import { formatDuration, getInitials, ROLE_LABELS } from "@/lib/utils";
+import {
+  formatDuration,
+  getInitials,
+  getLevelProgress,
+  ROLE_LABELS,
+} from "@/lib/utils";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ProgressBar } from "@/components/ui/popover";
 import {
   CountUpNumber,
   PageMotion,
@@ -43,6 +53,7 @@ import {
 } from "@/components/shared/motion";
 import { VideoCard } from "@/components/shared/video-card";
 import { EmptyState } from "@/components/shared/data-states";
+import { useT } from "@/components/providers/i18n-provider";
 
 export function DashboardView({
   profile,
@@ -55,6 +66,8 @@ export function DashboardView({
   myUploads,
   myUploadRewards,
   recommendedVideos,
+  userStats,
+  badgeProgress,
 }: {
   profile: Profile;
   creditSummary: CreditSummary;
@@ -70,7 +83,20 @@ export function DashboardView({
   myUploads: VideoRecord[];
   myUploadRewards: CreditTransaction[];
   recommendedVideos: RecommendedVideo[];
+  userStats: UserStats;
+  badgeProgress: BadgeProgress[];
 }) {
+  const lvl = getLevelProgress(userStats.xp);
+  const { t } = useT();
+  const unlockedBadgeCount = badgeProgress.filter((b) => b.unlocked).length;
+  const nextBadge =
+    badgeProgress
+      .filter((b) => !b.unlocked)
+      .sort(
+        (a, b) =>
+          b.current_value / Math.max(1, b.target_value) -
+          a.current_value / Math.max(1, a.target_value)
+      )[0] ?? null;
   const recCarouselRef = React.useRef<HTMLDivElement | null>(null);
   const scrollRecs = (dir: -1 | 1) => {
     recCarouselRef.current?.scrollBy({ left: dir * 320, behavior: "smooth" });
@@ -96,33 +122,33 @@ export function DashboardView({
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-indigo-500">
-            Overview
+            {t("dashboard.eyebrow")}
           </p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
-            Welcome back, {firstName}
+            {t("dashboard.greeting", { name: firstName })}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Track your credits, assessments, topics, and verified peer lessons.
+            {t("dashboard.subtitle")}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
           <Button variant="outline" size="sm" asChild>
             <Link href="/tests">
               <Award className="h-4 w-4" />
-              Skill tests
+              {t("dashboard.openTests")}
             </Link>
           </Button>
           <Button variant="outline" size="sm" asChild>
             <Link href="/library">
               <Compass className="h-4 w-4" />
-              Browse library
+              {t("dashboard.browseLibrary")}
             </Link>
           </Button>
           {(profile.role === "contributor" || profile.role === "admin") && (
             <Button size="sm" asChild>
               <Link href="/upload">
                 <Upload className="h-4 w-4" />
-                Upload lesson
+                {t("studio.uploadLesson")}
               </Link>
             </Button>
           )}
@@ -210,6 +236,88 @@ export function DashboardView({
           </Card>
         </StaggerCard>
       </StaggerGrid>
+
+      {/* Streak + Next Badge Card */}
+      <Card>
+        <CardContent className="grid grid-cols-1 gap-6 p-6 md:grid-cols-2">
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
+                  <Flame className="h-5 w-5" />
+                </span>
+                <div>
+                  <p className="text-sm font-semibold text-foreground">
+                    {userStats.current_streak}-day learning streak
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    Longest: {userStats.longest_streak} days · Level {lvl.level} ({userStats.xp} XP)
+                  </p>
+                </div>
+              </div>
+              <Button variant="outline" size="sm" asChild>
+                <Link href="/leaderboard">
+                  <Trophy className="h-3.5 w-3.5" />
+                  Leaderboard
+                </Link>
+              </Button>
+            </div>
+            <div className="space-y-1">
+              <div className="flex justify-between text-[11px] text-muted-foreground">
+                <span>Level {lvl.level} progress</span>
+                <span>
+                  {lvl.xpIntoLevel}/{lvl.xpForLevel} XP
+                </span>
+              </div>
+              <ProgressBar value={lvl.progressPct} />
+            </div>
+          </div>
+
+          <div className="flex flex-col justify-between gap-3 border-t border-border pt-4 md:border-l md:border-t-0 md:pl-6 md:pt-0">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-300">
+                  <Medal className="h-5 w-5" />
+                </span>
+                <div>
+                  <p className="text-xs font-medium text-muted-foreground">
+                    Next badge ({unlockedBadgeCount}/{badgeProgress.length || 10} unlocked)
+                  </p>
+                  <p className="text-sm font-semibold text-foreground">
+                    {nextBadge ? nextBadge.name : "All 10 badges unlocked"}
+                  </p>
+                  {nextBadge && (
+                    <p className="text-xs text-muted-foreground">
+                      {nextBadge.criteria_text}
+                    </p>
+                  )}
+                </div>
+              </div>
+              <Button variant="ghost" size="sm" asChild>
+                <Link href="/achievements">
+                  View all
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </Button>
+            </div>
+            {nextBadge && (
+              <div className="space-y-1">
+                <div className="flex justify-between text-[11px] text-muted-foreground">
+                  <span>Progress</span>
+                  <span>
+                    {nextBadge.current_value}/{nextBadge.target_value}
+                  </span>
+                </div>
+                <ProgressBar
+                  value={Math.round(
+                    (nextBadge.current_value / Math.max(1, nextBadge.target_value)) * 100
+                  )}
+                />
+              </div>
+            )}
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Assessment Status + Top-5 Contributors Leaderboard */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">

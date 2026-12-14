@@ -21,6 +21,8 @@ import {
   Users,
 } from "lucide-react";
 import { BrandLogo, ThemeToggle } from "@/components/shared/brand-logo";
+import { LanguageSwitcher } from "@/components/shared/language-switcher";
+import { useT } from "@/components/providers/i18n-provider";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ProgressBar } from "@/components/ui/popover";
@@ -116,11 +118,19 @@ const TESTIMONIALS = [
 
 export default function LandingPage() {
   const prefersReduced = useReducedMotion();
+  const { t } = useT();
+
+  const translatedSteps = [
+    { ...STEPS[0], title: t("landing.step1Title"), desc: t("landing.step1Desc") },
+    { ...STEPS[1], title: t("landing.step2Title"), desc: t("landing.step2Desc") },
+    { ...STEPS[2], title: t("landing.step3Title"), desc: t("landing.step3Desc") },
+    { ...STEPS[3], title: t("landing.step4Title"), desc: t("landing.step4Desc") },
+  ];
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      {/* Sticky Header */}
-      <header className="sticky top-0 z-30 border-b border-border bg-card">
+    <div className="min-h-screen text-foreground brand-surface">
+      {/* Floating Glass Header */}
+      <header className="glass-chrome sticky top-3 z-30 mx-3 mt-3 rounded-2xl border sm:mx-6 lg:mx-auto lg:max-w-7xl">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <Link href="/" aria-label="SkillExchange Home">
             <BrandLogo />
@@ -148,6 +158,7 @@ export default function LandingPage() {
           </nav>
 
           <div className="flex items-center gap-2 sm:gap-2.5">
+            <LanguageSwitcher compact />
             <ThemeToggle />
             <Button
               variant="ghost"
@@ -155,11 +166,11 @@ export default function LandingPage() {
               asChild
               className="hidden sm:inline-flex"
             >
-              <Link href="/login">Sign in</Link>
+              <Link href="/login">{t("landing.signIn")}</Link>
             </Button>
             <Button size="sm" asChild>
               <Link href="/signup">
-                Start free
+                {t("landing.getStarted")}
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </Button>
@@ -177,27 +188,21 @@ export default function LandingPage() {
             className="space-y-6 text-center lg:text-left"
           >
             <Badge tone="brand" className="px-3 py-1 text-xs">
-              Peer-Verified Learning · English, Hindi &amp; Kannada
+              {t("landing.badge")}
             </Badge>
 
             <h1 className="text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl lg:text-[54px] lg:leading-[1.08]">
-              Learn a skill.{" "}
-              <span className="text-primary">Prove it.</span>
-              <br />
-              Earn by teaching it.
+              {t("landing.heroTitle")}
             </h1>
 
             <p className="mx-auto max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg lg:mx-0">
-              A credibility-scored video library built by students who proved
-              their mastery. Start with{" "}
-              <strong className="text-foreground">2 free trial topics</strong>{" "}
-              tailored to your board or degree.
+              {t("landing.heroDesc")}
             </p>
 
             <div className="flex flex-col items-center justify-center gap-3 sm:flex-row lg:justify-start">
               <Button size="lg" asChild className="w-full sm:w-auto">
                 <Link href="/signup">
-                  Start Learning Free
+                  {t("landing.getStarted")}
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </Button>
@@ -209,7 +214,7 @@ export default function LandingPage() {
               >
                 <Link href="/login">
                   <PlayCircle className="h-4 w-4 text-primary" />
-                  Explore Library
+                  {t("landing.signIn")}
                 </Link>
               </Button>
             </div>
@@ -222,7 +227,7 @@ export default function LandingPage() {
               ].map((m) => (
                 <div
                   key={m.label}
-                  className="rounded-xl border border-border bg-card p-3 text-center"
+                  className="glass-panel rounded-xl border p-3 text-center"
                 >
                   <p className="font-[family-name:var(--font-nunito)] text-xl font-extrabold text-foreground">
                     {m.value}
@@ -237,12 +242,12 @@ export default function LandingPage() {
 
           {/* Right Course Preview Card */}
           <motion.div
-            initial={prefersReduced ? false : { opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.24, delay: 0.06, ease: "easeOut" }}
+            initial={prefersReduced ? false : { opacity: 0, y: 18, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.35, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
             className="mx-auto w-full max-w-md lg:max-w-none"
           >
-            <div className="rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5">
+            <div className="animate-float-subtle glass-panel rounded-3xl border p-4 transition-shadow duration-300 hover:shadow-xl sm:p-5">
               <div className="relative aspect-video overflow-hidden rounded-xl bg-indigo-600 p-5 text-white flex flex-col justify-between dark:bg-indigo-950">
                 <div className="flex items-center justify-between">
                   <span className="rounded-md bg-white/15 px-2.5 py-1 text-xs font-semibold">
@@ -347,29 +352,29 @@ export default function LandingPage() {
               How it works
             </Badge>
             <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
-              From curious learner to verified peer teacher
+              {t("landing.howItWorksTitle")}
             </h2>
             <p className="mt-3 text-sm text-muted-foreground sm:text-base">
-              Four transparent steps backed by database-enforced rules and fair
-              peer ratings.
+              {t("landing.howItWorksEyebrow")}
             </p>
           </div>
 
           <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {STEPS.map((item, idx) => {
+            {translatedSteps.map((item, idx) => {
               const Icon = item.icon;
               return (
                 <motion.div
                   key={item.title}
-                  initial={prefersReduced ? false : { opacity: 0, y: 12 }}
+                  initial={prefersReduced ? false : { opacity: 0, y: 16 }}
                   whileInView={{ opacity: 1, y: 0 }}
+                  whileHover={prefersReduced ? undefined : { y: -5 }}
                   viewport={{ once: true, amount: 0.2 }}
                   transition={{
-                    duration: 0.2,
-                    delay: idx * 0.03,
-                    ease: "easeOut",
+                    duration: 0.28,
+                    delay: idx * 0.05,
+                    ease: [0.22, 1, 0.36, 1],
                   }}
-                  className="flex flex-col rounded-2xl border border-border bg-card p-6 shadow-xs"
+                  className="glass-panel flex flex-col rounded-2xl border p-6 transition-[border-color,box-shadow] duration-200 hover:border-primary/40 hover:shadow-lg"
                 >
                   <div className="flex items-center justify-between">
                     <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-primary-foreground">
@@ -401,7 +406,7 @@ export default function LandingPage() {
                 Why SkillExchange
               </Badge>
               <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
-                Designed for clarity, trust &amp; real progress
+                {t("landing.pillarsTitle")}
               </h2>
             </div>
 
@@ -409,9 +414,14 @@ export default function LandingPage() {
               {PILLARS.map((p) => {
                 const Icon = p.icon;
                 return (
-                  <div
+                  <motion.div
                     key={p.title}
-                    className="rounded-2xl border border-border bg-card p-6"
+                    initial={prefersReduced ? false : { opacity: 0, y: 14 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    whileHover={prefersReduced ? undefined : { y: -4 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                    className="glass-panel rounded-2xl border p-6 transition-[border-color,box-shadow] duration-200 hover:border-primary/40 hover:shadow-lg"
                   >
                     <span className="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-300">
                       <Icon className="h-5 w-5" />
@@ -422,7 +432,7 @@ export default function LandingPage() {
                     <p className="mt-2 text-sm text-muted-foreground">
                       {p.desc}
                     </p>
-                  </div>
+                  </motion.div>
                 );
               })}
             </div>
@@ -432,7 +442,7 @@ export default function LandingPage() {
             {TESTIMONIALS.map((t) => (
               <div
                 key={t.name}
-                className="flex flex-col justify-between rounded-2xl border border-border bg-card p-6"
+                className="glass-panel flex flex-col justify-between rounded-2xl border p-6"
               >
                 <div>
                   <div className="mb-3 flex items-center gap-0.5">
@@ -469,11 +479,10 @@ export default function LandingPage() {
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
           <div className="rounded-2xl bg-indigo-600 p-8 text-center text-white sm:p-14 dark:bg-indigo-950 dark:border dark:border-border">
             <h2 className="text-2xl font-bold tracking-tight sm:text-4xl">
-              Ready to master your next topic?
+              {t("landing.ctaTitle")}
             </h2>
             <p className="mx-auto mt-3 max-w-xl text-sm text-indigo-100 sm:text-base">
-              Create your free account in 30 seconds, pick 2 trial topics, and
-              start watching peer-verified lessons right away.
+              {t("landing.ctaDesc")}
             </p>
             <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <Button
@@ -483,7 +492,7 @@ export default function LandingPage() {
                 className="w-full bg-white text-indigo-700 hover:bg-indigo-50 border-transparent sm:w-auto"
               >
                 <Link href="/signup">
-                  Create Free Account
+                  {t("landing.ctaButton")}
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </Button>
@@ -495,7 +504,7 @@ export default function LandingPage() {
               >
                 <Link href="/login">
                   <CheckCircle2 className="h-4 w-4" />
-                  Sign In
+                  {t("landing.signIn")}
                 </Link>
               </Button>
             </div>
@@ -504,7 +513,7 @@ export default function LandingPage() {
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-border bg-card py-8">
+      <footer className="glass-chrome border-t py-8">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 text-xs text-muted-foreground sm:flex-row sm:px-6 lg:px-8">
           <BrandLogo />
           <p>

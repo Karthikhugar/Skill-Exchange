@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   AlertTriangle,
@@ -10,6 +11,7 @@ import {
   Award,
   CheckCircle2,
   Clock,
+  FileBadge2,
   Flag,
   Grid,
   Hourglass,
@@ -21,9 +23,11 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
+import { useT } from "@/components/providers/i18n-provider";
 import type {
   AttemptRecord,
   Category,
+  ExplanationAiFeedback,
   QuestionClient,
   TestRecord,
 } from "@/lib/types";
@@ -137,6 +141,7 @@ export function TestRunnerView({
   latestAttempt,
   passedAttempt,
   initialReviewItems,
+  explanationFeedback = null,
   testPassReward,
 }: {
   test: TestRecord;
@@ -147,9 +152,11 @@ export function TestRunnerView({
   latestAttempt: AttemptRecord | null;
   passedAttempt: AttemptRecord | null;
   initialReviewItems: ReviewItem[] | null;
+  explanationFeedback?: ExplanationAiFeedback | null;
   testPassReward: number;
 }) {
   const prefersReduced = useReducedMotion();
+  const { t } = useT();
   const storageKey = `skillexchange_test_${test.id}`;
 
   type Phase = "result" | "pre" | "taking" | "mcq_done";
@@ -184,6 +191,32 @@ export function TestRunnerView({
       : null
   );
   const [celebrationToasted, setCelebrationToasted] = React.useState(false);
+  const [issuingCert, setIssuingCert] = React.useState(false);
+  const router = useRouter();
+
+  const handleGetCertificate = async () => {
+    if (!passedAttempt) return;
+    setIssuingCert(true);
+    try {
+      const supabase = createClient();
+      const { data, error } = await supabase.rpc("issue_certificate", {
+        p_attempt_id: passedAttempt.id,
+      });
+      if (error) throw error;
+      toast.success(
+        data?.code
+          ? `Certificate ready (${data.code})`
+          : "Certificate issued"
+      );
+      router.push("/certificates");
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Could not issue certificate"
+      );
+    } finally {
+      setIssuingCert(false);
+    }
+  };
 
   // Toast once on passed celebration view
   React.useEffect(() => {
@@ -403,7 +436,15 @@ export function TestRunnerView({
                 )}
 
                 <div className="mt-8 flex flex-wrap justify-center gap-3">
-                  <Button size="lg" asChild>
+                  <Button
+                    size="lg"
+                    onClick={handleGetCertificate}
+                    loading={issuingCert}
+                  >
+                    <FileBadge2 className="h-4 w-4" />
+                    {t("tests.getCertificate")}
+                  </Button>
+                  <Button size="lg" variant="outline" asChild>
                     <Link href="/upload">
                       <Upload className="h-4 w-4" />
                       Upload your first lesson
@@ -502,6 +543,48 @@ export function TestRunnerView({
               </CardContent>
             </Card>
           ) : null}
+
+          {explanationFeedback &&
+            (passedAttempt || latestAttempt?.status === "failed") && (
+              <Card>
+                <CardContent className="p-6 space-y-4">
+                  <div>
+                    <h2 className="text-base font-semibold">
+                      {t("tests.explanationFeedback")}
+                    </h2>
+                    {explanationFeedback.summary && (
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        {explanationFeedback.summary}
+                      </p>
+                    )}
+                  </div>
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div className="rounded-2xl border border-emerald-500/25 bg-emerald-500/5 p-4">
+                      <p className="text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                        {t("tests.strengths")}
+                      </p>
+                      <ul className="mt-2 space-y-1.5 text-sm text-foreground">
+                        {(explanationFeedback.strengths ?? []).map((s, idx) => (
+                          <li key={idx}>• {s}</li>
+                        ))}
+                      </ul>
+                    </div>
+                    <div className="rounded-2xl border border-amber-500/25 bg-amber-500/5 p-4">
+                      <p className="text-xs font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+                        {t("tests.improvements")}
+                      </p>
+                      <ul className="mt-2 space-y-1.5 text-sm text-foreground">
+                        {(explanationFeedback.improvements ?? []).map(
+                          (imp, idx) => (
+                            <li key={idx}>• {imp}</li>
+                          )
+                        )}
+                      </ul>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
 
           {initialReviewItems && initialReviewItems.length > 0 && (
             <Card>
@@ -617,7 +700,7 @@ export function TestRunnerView({
                 disabled={questions.length === 0}
                 onClick={() => setPhase("taking")}
               >
-                Begin MCQ section
+                {t("tests.beginMcq")}
                 <ArrowRight className="h-4 w-4" />
               </Button>
             </div>

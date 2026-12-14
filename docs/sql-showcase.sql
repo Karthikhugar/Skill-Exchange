@@ -243,3 +243,131 @@ GROUP BY p.role;
 
 -- 7) AI Assistant hourly rate limiter (max 20/hour per user)
 -- SELECT public.check_and_increment_assistant_usage(20);
+
+-- ============================================================================
+-- GAMIFICATION & FRAUD DETECTION QUERIES (Migration 004)
+-- ============================================================================
+
+-- ----------------------------------------------------------------------------
+-- Q13. Window Functions: Weekly & All-Time XP Leaderboards (RANK() + rank delta)
+-- ----------------------------------------------------------------------------
+SELECT rank, full_name, level, xp, rank_change
+FROM public.leaderboard_weekly
+LIMIT 20;
+
+SELECT rank, full_name, level, xp, rank_change
+FROM public.leaderboard_alltime
+LIMIT 20;
+
+-- ----------------------------------------------------------------------------
+-- Q14. Fraud Detection Views: Mutual 5-Star Rings, Rapid Raters & Concentrated Raters
+-- ----------------------------------------------------------------------------
+SELECT * FROM public.suspicious_rating_pairs;
+SELECT * FROM public.rapid_raters;
+SELECT * FROM public.concentrated_raters;
+
+-- ----------------------------------------------------------------------------
+-- Q15. Gamification & Fraud RPC Demos
+-- ----------------------------------------------------------------------------
+-- Daily check-in: idempotent +5 XP per day, updates current_streak / longest_streak & badges
+-- SELECT public.touch_activity();
+
+-- Fetch all 10 badges with per-user progress and unlocked status
+-- SELECT * FROM public.get_my_badge_progress();
+
+-- Admin: idempotently scan fraud views and persist open flags
+-- SELECT public.scan_fraud();
+
+-- Admin: resolve a flag ('dismissed' or 'actioned'; actioned raters are excluded from video_stats)
+-- SELECT public.resolve_fraud_flag('<flag_uuid>', 'actioned');
+
+-- Admin: freeze all held upload_reward credits for a flagged user
+-- SELECT public.freeze_held_credits('<user_uuid>');
+
+-- ============================================================================
+-- VERIFIABLE CERTIFICATES & CONTRIBUTOR STUDIO ANALYTICS (Migration 005)
+-- ============================================================================
+
+-- ----------------------------------------------------------------------------
+-- Q16. Certificate Issuance Audit: Valid vs Revoked Credentials per Skill Test
+-- ----------------------------------------------------------------------------
+SELECT
+  t.title AS assessment,
+  COUNT(c.id) AS total_issued,
+  COUNT(c.id) FILTER (WHERE NOT c.revoked) AS valid_count,
+  COUNT(c.id) FILTER (WHERE c.revoked) AS revoked_count,
+  ROUND(AVG(c.score), 1) AS mean_certified_score
+FROM public.tests t
+LEFT JOIN public.certificates c ON c.test_id = t.id
+GROUP BY t.id, t.title
+ORDER BY total_issued DESC, t.title;
+
+-- ----------------------------------------------------------------------------
+-- Q17. Video Engagement Rollup: Views, Total Watch Time & Avg Retention per Lesson
+-- ----------------------------------------------------------------------------
+SELECT
+  v.title,
+  COUNT(vv.id) AS unique_sessions,
+  COALESCE(SUM(vv.watched_seconds), 0) AS total_watch_sec,
+  COALESCE(ROUND(AVG(vv.watched_seconds)), 0) AS avg_watch_sec,
+  v.duration_sec
+FROM public.videos v
+LEFT JOIN public.video_views vv
+  ON vv.video_id = v.id AND vv.viewer_id <> v.uploader_id
+WHERE v.status = 'approved' AND v.kind = 'lesson'
+GROUP BY v.id, v.title, v.duration_sec
+ORDER BY unique_sessions DESC, total_watch_sec DESC
+LIMIT 15;
+
+-- ----------------------------------------------------------------------------
+-- Q18. Certificate & Studio RPC Demos
+-- ----------------------------------------------------------------------------
+-- Issue verifiable certificate for caller's own passed attempt (idempotent)
+-- SELECT * FROM public.issue_certificate('<passed_attempt_uuid>');
+
+-- Public (anon-safe) verification returning only public fields (valid|revoked|not_found)
+-- SELECT public.verify_certificate('NZ52RVFWY3');
+
+-- Admin revocation with mandatory reason
+-- SELECT * FROM public.revoke_certificate('NZ52RVFWY3', 'Assessment integrity violation');
+
+-- Record/update 15-second playback heartbeat (ignores uploader's own views)
+-- SELECT public.record_video_view('<video_uuid>', 'session-uuid-1234', 45);
+
+-- Contributor Studio aggregate analytics (views/day, rating dist, weekly earnings, per-video)
+-- SELECT public.contributor_analytics(auth.uid(), 30);
+
+-- ============================================================================
+-- AI EXPLANATION RUBRIC ANALYTICS (Migration 006)
+-- ============================================================================
+
+-- ----------------------------------------------------------------------------
+-- Q19. Human-in-the-Loop Calibration: AI Suggested vs Final Admin Explanation Scores
+-- ----------------------------------------------------------------------------
+SELECT
+  t.title AS assessment,
+  COUNT(f.id) AS ai_assisted_reviews,
+  ROUND(AVG(f.suggested_score), 1) AS avg_ai_score,
+  ROUND(AVG(a.explanation_score), 1) AS avg_admin_score,
+  ROUND(AVG(ABS(a.explanation_score - f.suggested_score)), 1) AS mean_abs_delta
+FROM public.explanation_ai_feedback f
+JOIN public.attempts a ON a.id = f.attempt_id
+JOIN public.tests t ON t.id = a.test_id
+WHERE a.status IN ('passed', 'failed')
+GROUP BY t.id, t.title
+ORDER BY ai_assisted_reviews DESC;
+
+-- ----------------------------------------------------------------------------
+-- Q20. Average Rubric Sub-Scores (Clarity, Accuracy, Structure, Depth) per Assessment
+-- ----------------------------------------------------------------------------
+SELECT
+  t.title AS assessment,
+  ROUND(AVG((f.rubric->>'clarity')::NUMERIC), 2) AS avg_clarity,
+  ROUND(AVG((f.rubric->>'accuracy')::NUMERIC), 2) AS avg_accuracy,
+  ROUND(AVG((f.rubric->>'structure')::NUMERIC), 2) AS avg_structure,
+  ROUND(AVG((f.rubric->>'depth')::NUMERIC), 2) AS avg_depth
+FROM public.explanation_ai_feedback f
+JOIN public.attempts a ON a.id = f.attempt_id
+JOIN public.tests t ON t.id = a.test_id
+GROUP BY t.id, t.title
+ORDER BY t.title;

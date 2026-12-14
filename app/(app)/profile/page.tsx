@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getCategoryAncestry, indexCategories } from "@/lib/categories";
-import type { Category, Profile } from "@/lib/types";
+import type { Category, Profile, UserStats } from "@/lib/types";
 import { ProfileView } from "@/components/profile/profile-view";
 
 export const metadata = { title: "Profile" };
@@ -14,15 +14,17 @@ export default async function ProfilePage() {
 
   if (!user) redirect("/login");
 
-  const [{ data: profile }, { data: userTopicRows }, { data: categories }] =
-    await Promise.all([
-      supabase.from("profiles").select("*").eq("id", user.id).single(),
-      supabase
-        .from("user_topics")
-        .select("category_id")
-        .eq("user_id", user.id),
-      supabase.from("categories").select("id, parent_id, name, type, slug"),
-    ]);
+  const [
+    { data: profile },
+    { data: userTopicRows },
+    { data: categories },
+    { data: stats },
+  ] = await Promise.all([
+    supabase.from("profiles").select("*").eq("id", user.id).single(),
+    supabase.from("user_topics").select("category_id").eq("user_id", user.id),
+    supabase.from("categories").select("id, parent_id, name, type, slug"),
+    supabase.from("user_stats").select("*").eq("user_id", user.id).maybeSingle(),
+  ]);
 
   if (!profile) redirect("/onboarding");
 
@@ -39,11 +41,21 @@ export default async function ProfilePage() {
       } => Boolean(x.topic)
     );
 
+  const fallbackStats: UserStats = (stats as UserStats) ?? {
+    user_id: user.id,
+    xp: 0,
+    level: 1,
+    current_streak: 0,
+    longest_streak: 0,
+    last_active_date: null,
+  };
+
   return (
     <ProfileView
       profile={profile as Profile}
       email={user.email ?? ""}
       topics={topics}
+      stats={fallbackStats}
     />
   );
 }

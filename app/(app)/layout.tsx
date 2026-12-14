@@ -2,8 +2,10 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { ADMIN_COOKIE_NAME, verifyAdminSession } from "@/lib/admin-auth";
-import type { Profile } from "@/lib/types";
+import { getServerLocale } from "@/lib/i18n/server";
+import type { Profile, UserStats } from "@/lib/types";
 import { AppShell } from "@/components/layout/app-shell";
+import { LocaleSync } from "@/components/providers/i18n-provider";
 
 export default async function AuthenticatedAppLayout({
   children,
@@ -19,11 +21,10 @@ export default async function AuthenticatedAppLayout({
     redirect("/login");
   }
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("*")
-    .eq("id", user.id)
-    .maybeSingle();
+  const [{ data: profile }, { data: stats }] = await Promise.all([
+    supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
+    supabase.from("user_stats").select("*").eq("user_id", user.id).maybeSingle(),
+  ]);
 
   if (!profile || !profile.onboarded) {
     redirect("/onboarding");
@@ -35,9 +36,27 @@ export default async function AuthenticatedAppLayout({
     profile.role === "admin" &&
     (await verifyAdminSession(adminCookie, user.id));
 
+  const fallbackStats: UserStats = (stats as UserStats) ?? {
+    user_id: user.id,
+    xp: 0,
+    level: 1,
+    current_streak: 0,
+    longest_streak: 0,
+    last_active_date: null,
+  };
+
+  const initialLocale = await getServerLocale(profile.language_pref);
+
   return (
-    <AppShell profile={profile as Profile} isAdminSession={isAdminSession}>
-      {children}
-    </AppShell>
+    <>
+      <LocaleSync locale={initialLocale} />
+      <AppShell
+        profile={profile as Profile}
+        initialStats={fallbackStats}
+        isAdminSession={isAdminSession}
+      >
+        {children}
+      </AppShell>
+    </>
   );
 }

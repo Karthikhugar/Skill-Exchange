@@ -4,6 +4,7 @@ import { getCategoryAncestry, indexCategories } from "@/lib/categories";
 import type {
   AttemptRecord,
   Category,
+  ExplanationAiFeedback,
   QuestionClient,
   TestRecord,
 } from "@/lib/types";
@@ -56,12 +57,26 @@ export default async function TestDetailPage({
 
   const reviewTarget = passedAttempt ?? latestAttempt;
   let initialReviewItems = null;
+  let explanationFeedback: ExplanationAiFeedback | null = null;
   if (reviewTarget && reviewTarget.submitted_at) {
     const { data: reviewData } = await supabase.rpc("get_attempt_review", {
       p_attempt_id: reviewTarget.id,
     });
     if (reviewData?.items) {
       initialReviewItems = reviewData.items;
+    }
+  }
+  if (
+    reviewTarget &&
+    (reviewTarget.status === "passed" || reviewTarget.status === "failed")
+  ) {
+    const { data: fbRow } = await supabase
+      .from("explanation_ai_feedback")
+      .select("attempt_id, suggested_score, rubric, strengths, improvements, summary, model, created_at")
+      .eq("attempt_id", reviewTarget.id)
+      .maybeSingle();
+    if (fbRow) {
+      explanationFeedback = fbRow as ExplanationAiFeedback;
     }
   }
 
@@ -81,6 +96,7 @@ export default async function TestDetailPage({
       latestAttempt={latestAttempt}
       passedAttempt={passedAttempt}
       initialReviewItems={initialReviewItems}
+      explanationFeedback={explanationFeedback}
       testPassReward={Number(rewardRule?.value ?? 50)}
     />
   );

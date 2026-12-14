@@ -7,6 +7,9 @@
    - `supabase/seed.sql`
    - `supabase/migrations/002_assessment_credits_admin.sql`
    - `supabase/migrations/003_ai.sql`
+   - `supabase/migrations/004_gamification_fraud.sql`
+   - `supabase/migrations/005_certificates_analytics.sql`
+   - `supabase/migrations/006_ai_feedback.sql`
 3. Verify under **Storage** that two buckets exist: `videos` (**Private**) and `thumbnails` (**Public**).
 4. **Demo Email Setting:** Under **Authentication → Providers → Email**, toggle **Confirm email** OFF if you want instant frictionless signups during live college demos (keep ON for public production).
 
@@ -27,8 +30,11 @@ git push -u origin main
 3. Add the following **Environment Variables** (Production & Preview):
    - `NEXT_PUBLIC_SUPABASE_URL`
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-   - `GEMINI_API_KEY` *(Server-only — NEVER prefix with `NEXT_PUBLIC_`)*
-   - `GEMINI_MODEL` *(Optional, e.g. `gemini-2.5-flash`)*
+   - `NEXT_PUBLIC_SITE_URL` *(e.g. `https://skillexchange.vercel.app` — used for auth redirects & certificate QR URLs)*
+   - `ADMIN_ACCESS_KEY` *(Server-only — second-factor key for `/admin` login)*
+   - `ADMIN_SESSION_SECRET` *(Server-only — HMAC secret for signed 8h admin cookies)*
+   - `GEMINI_API_KEY` *(Server-only — NEVER prefix with `NEXT_PUBLIC_`; optional fallback if omitted)*
+   - `GEMINI_MODEL` *(Optional, defaults to `gemini-2.5-flash`)*
 4. Click **Deploy**.
 
 ## 4. Configure Supabase Auth URLs & Storage CORS

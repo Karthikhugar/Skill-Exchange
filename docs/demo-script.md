@@ -1,4 +1,4 @@
-# SkillExchange — 5-Minute Live Demo Script
+# SkillExchange — 6-Minute Live Demo Script
 
 ## Accounts to Prepare Before Presenting
 1. **Fresh Learner account** (sign up live, or pre-created `learner@demo.test` — `role = 'learner'`, `onboarded = false` or `true` with `0` credits).
@@ -7,12 +7,12 @@
 
 ---
 
-## Click-by-Click Walkthrough (5 Minutes)
+## Click-by-Click Walkthrough (6 Minutes)
 
-### 0:00 – 0:45 | Landing, Onboarding & Personalization
-- **Path:** `/` → **Get started** (`/signup`) → `/onboarding`
-- **Action:** Show the animated hero ("Learn a skill. Prove it. Earn by teaching it."), toggle Dark/Light mode briefly, then sign up a fresh learner. Complete the 3-step stepper: select track (`Engineering`), language (`English`), and pick 2 trial topics (e.g., *Dynamic Programming Patterns* + *SQL Joins & Indexing*).
-- **Say:** *"Every learner starts with 2 free trial topics enforced at the PostgreSQL trigger layer—no subscriptions up front."*
+### 0:00 – 0:45 | Landing, Language Switcher (EN/HI/KN) & Onboarding
+- **Path:** `/` → Language switcher (`EN` → `हिन्दी` → `ಕನ್ನಡ` → `EN`) → `/signup` → `/onboarding`
+- **Action:** Toggle Dark/Light mode and switch UI language live on the landing page (highlighting crisp Devanagari & Kannada typography via Noto Sans). Sign up a fresh learner and complete the 3-step onboarding (track, language, 2 trial topics).
+- **Say:** *"Learners can switch English, Hindi, or Kannada anytime without route reloads, and every learner gets 2 free trial topics enforced by PostgreSQL triggers."*
 
 ### 0:45 – 1:40 | Dashboard, Skill Library & Free Trial Gate
 - **Path:** `/dashboard` → `/library` → `/video/[id]`
@@ -24,20 +24,20 @@
 - **Action:** Click **"Ask AI about this topic"** on the video page (highlight the honest notice: answers about the topic/metadata, not audio). Send the prefilled prompt, then click quick-reply chip **"Recommend my next video"** to show clickable lesson cards rendered directly inside the streaming chat.
 - **Say:** *"Gemini runs strictly server-side with 5 read-only tools bound to the user's Supabase RLS session, capped at 20 messages/hour, with an automatic rule-based fallback."*
 
-### 2:30 – 3:30 | Skill Assessment → Contributor Promotion & Credits
-- **Path:** `/tests` → `/tests/[id]` → `/tests/[id]/explain` → (Admin window) `/admin/review`
-- **Action:** Open a Skill Test, demonstrate keyboard shortcuts (`1–4`, `←/→`, `F` flag, review grid), submit MCQs → show animated score ring + post-submit answer reveal. On `/explain`, show webcam `MediaRecorder` or upload your short sample clip → submit → show the 4-step **"Pending admin review"** timeline. Switch to Admin window → `/admin/review` → **Explanations** tab → slide score to `45/50` → submit. Refresh Learner window to show **"You're now a Contributor 🎉"** + `+50` credits!
-- **Say:** *"Correct MCQ answers are hidden behind RLS until submission. Passing atomically upgrades the learner to Contributor and awards +50 credits once per test."*
+### 2:30 – 3:45 | Skill Assessment, AI Explanation Feedback & Verifiable Certificate
+- **Path:** `/tests` → `/tests/[id]` → `/tests/[id]/explain` → (Admin window) `/admin/review` → `/certificates` → (Incognito) `/verify/[code]`
+- **Action:** Open a Skill Test, demonstrate keyboard shortcuts (`1–4`, `←/→`, `F` flag), submit MCQs → show score ring + post-submit answer reveal. Submit an explanation clip. In the Admin window (`/admin/review` → **Explanations**), click **"Generate AI feedback"** to display the 4-criterion rubric, strengths, improvements, and **"Apply suggestion"** (emphasizing *"AI suggestion. Admin decision is final."*), then submit the final score. Refresh the Learner window to show Contributor promotion, `+50` credits, AI strengths/improvements feedback, and click **"Get certificate"** → download the A4 PDF with QR code and verify it in Incognito at `/verify/[code]` (**VALID**, no login).
+- **Say:** *"AI assists the reviewer with a Zod-validated rubric, but only the human admin submits grades. Passed attempts mint tamper-proof serial certificates verifiable publicly without login."*
 
-### 3:30 – 4:25 | Credit Wallet, Atomic Unlock & Upload Studio
-- **Path:** `/wallet` → `/video/[locked-id]` → `/upload`
-- **Action:** Show the `+50` `test_reward` entry in `/wallet` (and demo **Buy credits** modal). Open a locked lesson outside the 2 trial topics → click **"Unlock for 10 credits"** → confirm balance-after dialog → instant unlock (`-10` learner, `+7` uploader earning). Open `/upload` (now unlocked!) to show drag-drop, frame thumbnail capture, and cascading Board→Subject→Topic selects.
-- **Say:** *"Clients can never write `credit_wallets` directly; `unlock_video()` locks the row with `FOR UPDATE` so double-spends or negative balances are impossible."*
+### 3:45 – 4:45 | Credit Wallet, Atomic Unlock, Gamification & Contributor Studio
+- **Path:** `/wallet` → `/video/[locked-id]` → `/achievements` → `/leaderboard` → `/studio`
+- **Action:** Show `+50` `test_reward` in `/wallet`, unlock a locked lesson (`-10` learner, `+7` uploader), open `/achievements` (10 badges + XP progress) and `/leaderboard` (Weekly/All-time `RANK()`), then open `/studio` to show Contributor Analytics (30d views via 15s playback heartbeat, rating distribution, weekly earnings, per-video drill-down).
+- **Say:** *"Clients can never mutate wallets or XP directly—atomic `SECURITY DEFINER` RPCs handle unlocks, idempotent XP, and contributor analytics."*
 
-### 4:25 – 5:00 | Admin Control Centre
-- **Path:** (Admin window) `/admin` → `/admin/tests` → `/admin/users` → `/admin/credits`
-- **Action:** Show the 4 live Recharts analytics charts on `/admin`, open `/admin/credits` to show live editable `credit_rules` (`unlock_cost`, `uploader_share_pct`, etc.), and close on the security guarantee.
-- **Say:** *"All 18 tables and storage buckets enforce RLS, verified across anon, learner, contributor, and admin roles."*
+### 4:45 – 6:00 | Admin Control Centre (Fraud, Certificates, Rules) & Installable PWA
+- **Path:** (Admin window) `/admin` → `/admin/fraud` → `/admin/certificates` → `/admin/credits` + Navbar **"Install app"**
+- **Action:** Show `/admin` overview charts, run **"Run scan"** on `/admin/fraud` (explaining rating ring detection + held-credit freeze), show `/admin/certificates` revocation, edit `credit_rules` on `/admin/credits`, and point out the installable PWA button + `/offline` fallback.
+- **Say:** *"All 27 tables and storage buckets enforce RLS across anon, learner, contributor, and admin roles, with strict CSP headers and installable PWA support."*
 
 ---
 
@@ -46,4 +46,4 @@
 2. **If venue Wi-Fi drops completely:**
    - Have a **2-minute pre-recorded screen capture** (`demo-backup.mp4`) saved locally showing the live flow end-to-end.
    - Keep **screenshots** of `/admin` charts, `/tests/[id]` score ring, `/wallet` ledger, and Supabase RLS policy tables in a local slide deck.
-   - Present the codebase & architecture directly using `docs/ER-diagram.md`, `docs/architecture.md`, `docs/sql-showcase.sql`, and `supabase/migrations/001–003.sql` in your editor.
+   - Present the codebase & architecture directly using `docs/ER-diagram.md`, `docs/architecture.md`, `docs/sql-showcase.sql`, and `supabase/migrations/001–006.sql` in your editor.

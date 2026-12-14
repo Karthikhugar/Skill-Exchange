@@ -4,22 +4,25 @@
 
 ```mermaid
 flowchart TB
-    subgraph Client["Browser (Next.js App Router + React 19)"]
-        UI["UI Pages & Components\nTailwind · Radix · Framer Motion · Recharts"]
+    subgraph Client["Browser (Next.js App Router + React 19 + PWA + i18n)"]
+        UI["UI Pages & Components\nTailwind · Radix · Framer Motion · Recharts · EN/HI/KN i18n"]
         REC["Webcam Recorder\nMediaRecorder API + XHR Upload"]
-        AIUI["AI Drawer & /assistant\nSSE Stream Reader + Markdown"]
+        AIUI["Study Assistant Drawer & /assistant\nSSE Stream Reader + Markdown"]
+        SW["Service Worker (public/sw.js)\nStatic Shell Cache + /offline Fallback"]
     end
 
     subgraph Server["Next.js Server (Vercel / Node.js)"]
-        MW["middleware.ts\nAuth, Onboarding & Admin Role Guard"]
-        RSC["Server Components\nSSR Data Loading via @supabase/ssr"]
+        MW["middleware.ts\nAuth, Onboarding & Admin 2FA Cookie Guard"]
+        RSC["Server Components\nSSR Data Loading via @supabase/ssr + getT()"]
         PLAY["GET /api/videos/[id]/play\nAccess Check -> 1h Signed URL"]
+        CERTPDF["GET /api/certificates/[code]/pdf\npdf-lib A4 Landscape + QR Code"]
+        AIFB["POST /api/explanation-feedback\nAdmin 2FA · Inline <=19MB / Files API · Zod"]
         AIAPI["POST /api/assistant\nZod · 20/hr Rate Limit · Tool Loop · SSE"]
     end
 
     subgraph Supabase["Supabase Platform"]
         AUTH["Supabase Auth (JWT Cookies)"]
-        DB["PostgreSQL + RLS (18 Tables)\nTriggers · Views · SECURITY DEFINER RPCs"]
+        DB["PostgreSQL + RLS (27 Tables)\nTriggers · Views · SECURITY DEFINER RPCs"]
         STG["Supabase Storage\nvideos (private) · thumbnails (public)"]
     end
 
@@ -29,6 +32,8 @@ flowchart TB
 
     UI --> MW --> RSC
     UI --> PLAY
+    UI --> CERTPDF
+    UI --> SW
     REC -->|Bearer JWT XHR| STG
     AIUI -->|POST + SSE| AIAPI
 
@@ -36,6 +41,11 @@ flowchart TB
     RSC --> DB
     PLAY --> DB
     PLAY --> STG
+    CERTPDF -->|verify_certificate RPC| DB
+    UI -->|Admin Review| AIFB
+    AIFB -->|Signed URL + Save Rubric| STG
+    AIFB -->|Multimodal JSON| GEM
+    AIFB --> DB
     AIAPI -->|User Session RLS| DB
     AIAPI -->|Function Calling + Stream| GEM
     AIAPI -.->|Fallback if key missing/error| DB
@@ -60,7 +70,8 @@ flowchart LR
     K --> L["Explanation Clip (50 pts)\nWebcam or Upload"]
     L --> M["Admin Review /admin/review"]
     M -->|Pass >= 60| N["Contributor Role + 50 Credits"]
-    N --> O["Upload Studio /upload\n+30 Held -> Released at 5 ratings >= 3.5"]
+    N --> O["Upload Studio /upload & Analytics /studio\n+30 Held -> Released at 5 ratings >= 3.5"]
+    N --> P["Certificates /certificates\nA4 PDF + QR -> Public /verify/code"]
 ```
 
 ## Key Architectural Decisions

@@ -58,28 +58,16 @@ export const GEMINI_TOOL_DECLARATIONS = [
     name: "get_my_credits",
     description:
       "Read the current user's credit balance, held credits, total earned/spent, and current platform credit_rules.",
-    parameters: {
-      type: "OBJECT",
-      properties: {},
-    },
   },
   {
     name: "get_my_progress",
     description:
       "Read the current user's selected trial topics, available skill tests, and their assessment attempt statuses/scores.",
-    parameters: {
-      type: "OBJECT",
-      properties: {},
-    },
   },
   {
     name: "explain_how_it_works",
     description:
       "Return accurate SkillExchange platform rules about free trials, credits, held rewards, skill tests, and becoming a contributor.",
-    parameters: {
-      type: "OBJECT",
-      properties: {},
-    },
   },
 ];
 
@@ -289,9 +277,14 @@ export async function runAssistantTool(
 export async function buildFallbackReply(
   message: string,
   ctx: ToolExecutionContext,
-  videoContext?: { title?: string; category?: string; description?: string }
+  videoContext?: { title?: string; category?: string; description?: string },
+  reason: "missing_key" | "api_error" = "api_error"
 ): Promise<string> {
   const lower = message.toLowerCase();
+  const statusNote =
+    reason === "missing_key"
+      ? "*(Note: `GEMINI_API_KEY` is empty in `.env.local`, so the chatbot is running in offline rule-based mode. Add a valid Gemini API key in `.env.local` and restart `npm run dev` to enable full conversational AI answers.)*"
+      : "*(Note: The Gemini API returned an error or rate limit, so I switched to SkillExchange's built-in offline helper.)*";
 
   if (lower.includes("credit") || lower.includes("wallet") || lower.includes("earn") || lower.includes("balance")) {
     const cr = (await runAssistantTool("get_my_credits", {}, ctx)) as {
@@ -300,7 +293,7 @@ export async function buildFallbackReply(
       rules: Record<string, number>;
     };
     return [
-      "**Your Credit Summary (Offline Assistant Mode)**",
+      "**Your Credit Summary**",
       `- **Available balance:** ${cr.balance} credits`,
       `- **Held credits:** ${cr.held} credits`,
       "",
@@ -308,6 +301,8 @@ export async function buildFallbackReply(
       `- Pass any Skill Test: **+${cr.rules.test_pass_reward ?? 50} released credits** + Contributor role`,
       `- Get an uploaded lesson approved: **+${cr.rules.upload_held_reward ?? 30} held credits** (releases at ${cr.rules.release_min_count ?? 5}+ ratings with avg ≥ ${cr.rules.release_min_avg ?? 3.5}★)`,
       `- Unlock a locked lesson: **-${cr.rules.unlock_cost ?? 10} credits** (${cr.rules.uploader_share_pct ?? 70}% goes to the teacher)`,
+      "",
+      statusNote,
     ].join("\n");
   }
 
@@ -319,18 +314,42 @@ export async function buildFallbackReply(
     };
     const attemptLines =
       prog.attempts.length === 0
-        ? ["- No skill test attempts yet. Visit **/tests** to take your first assessment!"]
+        ? ["- No skill test attempts yet. Visit **/tests** to take your first assessment."]
         : prog.attempts.slice(0, 5).map(
             (a) =>
               `- **${a.test_title}**: \`${a.status}\` (MCQ ${a.mcq_score}/50, Total ${a.total}/100)`
           );
     return [
-      "**Your Learning & Test Progress (Offline Assistant Mode)**",
+      "**Your Learning & Test Progress**",
       `- **Trial topics:** ${prog.selected_trial_topics.join(", ") || "None"}`,
       `- **Free trial unlocks used:** ${prog.trial_unlocks_used}/2`,
       "",
       "**Recent Attempts:**",
       ...attemptLines,
+      "",
+      statusNote,
+    ].join("\n");
+  }
+
+  if (lower.includes("certificate") || lower.includes("verify") || lower.includes("qr") || lower.includes("pdf")) {
+    return [
+      "**Verifiable Certificates**",
+      "- Pass any Skill Test (MCQ + explanation video) to claim a serial-numbered PDF certificate on **/certificates**.",
+      "- Each certificate includes a QR code and public link (`/verify/<code>`) anyone can verify without signing in.",
+      "",
+      statusNote,
+    ].join("\n");
+  }
+
+  if (lower.includes("how") && (lower.includes("work") || lower.includes("trial") || lower.includes("contributor"))) {
+    const info = (await runAssistantTool("explain_how_it_works", {}, ctx)) as Record<string, string>;
+    return [
+      "**How SkillExchange Works**",
+      `- **Free Trial:** ${info.free_trial}`,
+      `- **Skill Tests:** ${info.skill_tests}`,
+      `- **Credits:** ${info.credits_economy}`,
+      "",
+      statusNote,
     ].join("\n");
   }
 
@@ -343,13 +362,38 @@ export async function buildFallbackReply(
       videoContext.description ||
         "Review the core definitions, work through one solved example step by step, and test yourself with a Skill Test when ready.",
       "",
-      "*(AI model is currently unavailable — showing topic notes and rule-based lesson recommendations below.)*",
+      statusNote,
     ]
       .filter(Boolean)
       .join("\n");
   }
 
-  // Default: personalized recommendations + quick help
+  // Try searching lessons matching keywords in the user's question before generic recommendations
+  const stopWords = new Set([
+    "what", "is", "are", "the", "a", "an", "to", "for", "of", "in", "on", "about",
+    "me", "my", "can", "you", "explain", "tell", "help", "with", "how", "do", "i",
+    "please", "recommend", "next", "video", "lesson", "lessons", "videos",
+  ]);
+  const keywords = lower
+    .replace(/[^a-z0-9\s]/g, " ")
+    .split(/\s+/)
+    .filter((w) => w.length >= 3 && !stopWords.has(w));
+
+  for (const kw of keywords.slice(0, 3)) {
+    const found = (await runAssistantTool("search_videos", { query: kw }, ctx)) as {
+      count?: number;
+      videos?: { title: string }[];
+    };
+    if ((found.count ?? 0) > 0) {
+      return [
+        `I found **${found.count} lesson${found.count === 1 ? "" : "s"}** related to **"${kw}"** below:`,
+        "",
+        statusNote,
+      ].join("\n");
+    }
+  }
+
+  // Default: personalized recommendations
   const recs = (await runAssistantTool("recommend_videos", { n: 4 }, ctx)) as {
     recommendations?: { title: string; reason: string }[];
   };
@@ -357,9 +401,9 @@ export async function buildFallbackReply(
 
   return [
     count > 0
-      ? `Here are **${count} personalized lesson recommendations** matched to your topics, preferred language, and credibility scores:`
-      : "Explore the **Skill Library** or **Skill Tests** to continue learning!",
+      ? `I couldn't generate a full AI answer for "${message.slice(0, 80)}", but here are **${count} lessons** matched to your topics:`
+      : "Explore the **Skill Library** or **Skill Tests** to continue learning.",
     "",
-    "*(Note: Live Gemini responses are temporarily unavailable, so I used SkillExchange's built-in recommendation engine.)*",
+    statusNote,
   ].join("\n");
 }

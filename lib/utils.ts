@@ -76,3 +76,28 @@ export const ROLE_LABELS: Record<"learner" | "contributor" | "admin", string> = 
   contributor: "Contributor",
   admin: "Admin",
 };
+
+export function getLevelProgress(xp: number): {
+  level: number;
+  currentLevelXp: number;
+  nextLevelXp: number;
+  xpIntoLevel: number;
+  xpForLevel: number;
+  progressPct: number;
+} {
+  const safeXp = Math.max(0, Math.floor(xp || 0));
+  const level = Math.floor(Math.sqrt(safeXp / 50)) + 1;
+  const currentLevelXp = 50 * (level - 1) * (level - 1);
+  const nextLevelXp = 50 * level * level;
+  const xpIntoLevel = safeXp - currentLevelXp;
+  const xpForLevel = Math.max(1, nextLevelXp - currentLevelXp);
+  const progressPct = Math.min(100, Math.round((xpIntoLevel / xpForLevel) * 100));
+  return {
+    level,
+    currentLevelXp,
+    nextLevelXp,
+    xpIntoLevel,
+    xpForLevel,
+    progressPct,
+  };
+}

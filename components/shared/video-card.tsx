@@ -48,14 +48,14 @@ export function VideoCard({
     <StaggerCard className={cn("h-full", className)}>
       <Link
         href={`/video/${video.id}`}
-        className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-xs transition-[border-color,box-shadow] duration-200 ease-out hover:border-primary/50 hover:shadow-md"
+        className="glass-panel group flex h-full flex-col overflow-hidden rounded-2xl border transition-[border-color,box-shadow] duration-250 ease-out hover:border-primary/50 hover:shadow-xl"
       >
         <div className="relative aspect-video w-full overflow-hidden bg-slate-900">
           {video.thumbnail_url ? (
             <img
               src={video.thumbnail_url}
               alt={video.title}
-              className="h-full w-full object-cover transition-transform duration-200 ease-out group-hover:scale-[1.03]"
+              className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.05]"
               loading="lazy"
             />
           ) : (
@@ -64,19 +64,21 @@ export function VideoCard({
             </div>
           )}
 
+          <div className="absolute inset-0 bg-slate-950/0 transition-colors duration-250 ease-out group-hover:bg-slate-950/25" />
+
           <div className="absolute left-2.5 top-2.5 flex items-center gap-1.5">
-            <span className="rounded-md bg-slate-950/80 px-2 py-0.5 text-[11px] font-medium text-white">
+            <span className="rounded-lg border border-white/15 bg-slate-950/55 px-2 py-0.5 text-[11px] font-medium text-white backdrop-blur-md">
               {video.language}
             </span>
           </div>
 
-          <div className="absolute bottom-2.5 right-2.5 flex items-center gap-1 rounded-md bg-slate-950/85 px-2 py-0.5 text-[11px] font-medium text-white">
+          <div className="absolute bottom-2.5 right-2.5 flex items-center gap-1 rounded-lg border border-white/15 bg-slate-950/60 px-2 py-0.5 text-[11px] font-medium text-white backdrop-blur-md">
             <Clock className="h-3 w-3 text-slate-300" />
             {formatDuration(video.duration_sec)}
           </div>
 
           <div className="absolute inset-0 flex items-center justify-center opacity-0 transition-opacity duration-200 ease-out group-hover:opacity-100">
-            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md">
+            <span className="flex h-12 w-12 scale-90 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-transform duration-200 ease-out group-hover:scale-100">
               <Play className="h-5 w-5 fill-current ml-0.5" />
             </span>
           </div>

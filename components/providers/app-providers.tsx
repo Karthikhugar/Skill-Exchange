@@ -4,7 +4,10 @@ import * as React from "react";
 import { MotionConfig } from "framer-motion";
 import { Toaster } from "sonner";
 import { ThemeProvider, useTheme } from "./theme-provider";
+import { I18nProvider } from "./i18n-provider";
+import { PwaProvider } from "@/components/pwa/pwa-provider";
 import { RouteProgress } from "@/components/shared/route-progress";
+import { AppleBackdrop } from "@/components/shared/apple-backdrop";
 
 function ThemedToaster() {
   const { theme } = useTheme();
@@ -26,11 +29,16 @@ function ThemedToaster() {
 export function AppProviders({ children }: { children: React.ReactNode }) {
   return (
     <ThemeProvider>
-      <MotionConfig reducedMotion="user">
-        <RouteProgress />
-        {children}
-        <ThemedToaster />
-      </MotionConfig>
+      <I18nProvider>
+        <PwaProvider>
+          <MotionConfig reducedMotion="user">
+            <AppleBackdrop />
+            <RouteProgress />
+            {children}
+            <ThemedToaster />
+          </MotionConfig>
+        </PwaProvider>
+      </I18nProvider>
     </ThemeProvider>
   );
 }

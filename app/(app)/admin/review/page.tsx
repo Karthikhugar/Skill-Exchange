@@ -1,6 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { getCategoryAncestry, indexCategories } from "@/lib/categories";
-import type { Category } from "@/lib/types";
+import type { Category, ExplanationAiFeedback } from "@/lib/types";
 import {
   ReviewQueueView,
   type PendingExplanationItem,
@@ -18,6 +18,7 @@ export default async function AdminReviewPage() {
     { data: profiles },
     { data: categories },
     { data: tests },
+    { data: feedbackRows },
   ] = await Promise.all([
     supabase
       .from("videos")
@@ -33,6 +34,7 @@ export default async function AdminReviewPage() {
     supabase.from("profiles").select("id, full_name"),
     supabase.from("categories").select("id, parent_id, name, type, slug"),
     supabase.from("tests").select("id, title, pass_mark, category_id"),
+    supabase.from("explanation_ai_feedback").select("*"),
   ]);
 
   const profileMap = new Map<string, string>();
@@ -62,6 +64,11 @@ export default async function AdminReviewPage() {
     };
   });
 
+  const feedbackMap = new Map<string, ExplanationAiFeedback>();
+  (feedbackRows ?? []).forEach((f) => {
+    feedbackMap.set(f.attempt_id as string, f as ExplanationAiFeedback);
+  });
+
   const explanationItems: PendingExplanationItem[] = (pendingAttempts ?? []).map(
     (a) => {
       const t = testMap.get(a.test_id);
@@ -75,6 +82,7 @@ export default async function AdminReviewPage() {
         explanation_video_id: a.explanation_video_id,
         submitted_at: a.submitted_at ?? a.created_at,
         topic_name: topicName,
+        ai_feedback: feedbackMap.get(a.id) ?? null,
       };
     }
   );

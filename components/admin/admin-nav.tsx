@@ -3,18 +3,27 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { motion } from "framer-motion";
 import {
   Award,
   BarChart3,
   ClipboardCheck,
   Coins,
+  FileBadge2,
   Shield,
+  ShieldAlert,
   Users,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 
-export function AdminNav({ pendingCount }: { pendingCount: number }) {
+export function AdminNav({
+  pendingCount,
+  openFraudCount = 0,
+}: {
+  pendingCount: number;
+  openFraudCount?: number;
+}) {
   const pathname = usePathname();
   const tabs = [
     { label: "Overview", href: "/admin", icon: BarChart3, exact: true },
@@ -27,6 +36,13 @@ export function AdminNav({ pendingCount }: { pendingCount: number }) {
     { label: "Tests", href: "/admin/tests", icon: Award },
     { label: "Users", href: "/admin/users", icon: Users },
     { label: "Credits", href: "/admin/credits", icon: Coins },
+    { label: "Certificates", href: "/admin/certificates", icon: FileBadge2 },
+    {
+      label: "Fraud",
+      href: "/admin/fraud",
+      icon: ShieldAlert,
+      badge: openFraudCount > 0 ? openFraudCount : undefined,
+    },
   ];
 
   return (
@@ -54,7 +70,7 @@ export function AdminNav({ pendingCount }: { pendingCount: number }) {
 
       <nav
         aria-label="Admin sections"
-        className="flex gap-1.5 overflow-x-auto rounded-2xl border border-border/80 bg-card p-1.5"
+        className="glass-panel flex gap-1.5 overflow-x-auto rounded-2xl border p-1.5"
       >
         {tabs.map((tab) => {
           const Icon = tab.icon;
@@ -67,18 +83,25 @@ export function AdminNav({ pendingCount }: { pendingCount: number }) {
               href={tab.href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium whitespace-nowrap transition-all",
+                "relative inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium whitespace-nowrap transition-colors duration-150",
                 active
-                  ? "brand-gradient text-white shadow-sm"
+                  ? "text-white"
                   : "text-muted-foreground hover:bg-secondary hover:text-foreground"
               )}
             >
-              <Icon className="h-4 w-4 shrink-0" />
-              <span>{tab.label}</span>
+              {active && (
+                <motion.span
+                  layoutId="admin-tab-pill"
+                  transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                  className="absolute inset-0 rounded-xl brand-gradient shadow-sm"
+                />
+              )}
+              <Icon className="relative z-10 h-4 w-4 shrink-0" />
+              <span className="relative z-10">{tab.label}</span>
               {tab.badge !== undefined && (
                 <span
                   className={cn(
-                    "rounded-full px-1.5 py-0.2 text-[11px] font-bold",
+                    "relative z-10 rounded-full px-1.5 py-0.2 text-[11px] font-bold",
                     active
                       ? "bg-white/20 text-white"
                       : "bg-amber-500/20 text-amber-500"

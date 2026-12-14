@@ -4,6 +4,8 @@ import * as React from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
+const SMOOTH_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
 export function PageMotion({
   children,
   className,
@@ -14,9 +16,9 @@ export function PageMotion({
   const prefersReduced = useReducedMotion();
   return (
     <motion.div
-      initial={prefersReduced ? false : { opacity: 0, y: 8 }}
+      initial={prefersReduced ? false : { opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.2, ease: "easeOut" }}
+      transition={{ duration: 0.28, ease: SMOOTH_EASE }}
       className={className}
     >
       {children}
@@ -42,7 +44,7 @@ export function StaggerGrid({
         hidden: {},
         visible: {
           transition: {
-            staggerChildren: 0.03,
+            staggerChildren: 0.045,
           },
         },
       }}
@@ -77,16 +79,18 @@ export function StaggerCard({
         prefersReduced
           ? undefined
           : {
-              hidden: { opacity: 0, y: 8 },
+              hidden: { opacity: 0, y: 12, scale: 0.985 },
               visible: {
                 opacity: 1,
                 y: 0,
-                transition: { duration: 0.2, ease: "easeOut" },
+                scale: 1,
+                transition: { duration: 0.28, ease: SMOOTH_EASE },
               },
             }
       }
-      whileHover={lift && !prefersReduced ? { y: -2 } : undefined}
-      transition={{ duration: 0.16, ease: "easeOut" }}
+      whileHover={lift && !prefersReduced ? { y: -4 } : undefined}
+      whileTap={lift && !prefersReduced ? { scale: 0.99 } : undefined}
+      transition={{ type: "spring", stiffness: 420, damping: 28 }}
       className={cn(className)}
     >
       {children}

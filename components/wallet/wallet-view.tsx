@@ -43,6 +43,7 @@ import {
   StaggerGrid,
 } from "@/components/shared/motion";
 import { EmptyState } from "@/components/shared/data-states";
+import { useT } from "@/components/providers/i18n-provider";
 
 const TX_TYPE_LABELS: Record<CreditTxType, string> = {
   test_reward: "Skill Test Reward",
@@ -85,6 +86,7 @@ export function WalletView({
   rules: CreditRule[];
 }) {
   const prefersReduced = useReducedMotion();
+  const { t } = useT();
   const [summary, setSummary] = React.useState(initialSummary);
   const [transactions, setTransactions] =
     React.useState<CreditTransaction[]>(initialTransactions);
@@ -169,16 +171,15 @@ export function WalletView({
             Credit Economy
           </p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
-            Credit Wallet
+            {t("wallet.title")}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Earn credits by passing skill tests and teaching verified lessons.
-            Spend credits to unlock any lesson in the library.
+            {t("wallet.subtitle")}
           </p>
         </div>
         <Button onClick={() => setBuyOpen(true)}>
           <Plus className="h-4 w-4" />
-          Buy credits
+          {t("wallet.buyCredits")}
         </Button>
       </div>
 
@@ -189,7 +190,7 @@ export function WalletView({
             <CardContent className="flex items-start justify-between p-6">
               <div>
                 <p className="text-xs font-medium text-muted-foreground">
-                  Available balance
+                  {t("wallet.available")}
                 </p>
                 <p className="mt-2 text-3xl font-extrabold tracking-tight text-foreground">
                   <CountUpNumber value={summary.balance} />
@@ -210,7 +211,7 @@ export function WalletView({
             <CardContent className="flex items-start justify-between p-6">
               <div>
                 <p className="text-xs font-medium text-muted-foreground">
-                  Held credits
+                  {t("wallet.held")}
                 </p>
                 <p className="mt-2 text-3xl font-bold tracking-tight text-foreground">
                   <CountUpNumber value={summary.held} />
@@ -232,7 +233,7 @@ export function WalletView({
             <CardContent className="flex items-start justify-between p-6">
               <div>
                 <p className="text-xs font-medium text-muted-foreground">
-                  Total earned
+                  {t("wallet.totalEarned")}
                 </p>
                 <p className="mt-2 text-3xl font-bold tracking-tight text-emerald-500">
                   +<CountUpNumber value={summary.total_earned} />
@@ -253,7 +254,7 @@ export function WalletView({
             <CardContent className="flex items-start justify-between p-6">
               <div>
                 <p className="text-xs font-medium text-muted-foreground">
-                  Total spent
+                  {t("wallet.totalSpent")}
                 </p>
                 <p className="mt-2 text-3xl font-bold tracking-tight text-foreground">
                   <CountUpNumber value={summary.total_spent} />
@@ -359,6 +360,7 @@ export function WalletView({
               <option value="all">All statuses</option>
               <option value="released">Released</option>
               <option value="held">Held</option>
+              <option value="frozen">Frozen</option>
             </select>
           </div>
         </CardHeader>
@@ -420,7 +422,11 @@ export function WalletView({
                           <td className="py-3.5 px-4">
                             <Badge
                               tone={
-                                tx.status === "released" ? "success" : "warning"
+                                tx.status === "released"
+                                  ? "success"
+                                  : tx.status === "frozen"
+                                    ? "danger"
+                                    : "warning"
                               }
                             >
                               {tx.status}

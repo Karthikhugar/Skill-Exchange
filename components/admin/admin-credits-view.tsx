@@ -237,6 +237,7 @@ export function AdminCreditsView({
               <option value="all">All statuses</option>
               <option value="released">Released</option>
               <option value="held">Held</option>
+              <option value="frozen">Frozen</option>
             </select>
           </div>
         </CardHeader>
@@ -278,7 +279,11 @@ export function AdminCreditsView({
                           <td className="py-3 px-4">
                             <Badge
                               tone={
-                                tx.status === "released" ? "success" : "warning"
+                                tx.status === "released"
+                                  ? "success"
+                                  : tx.status === "frozen"
+                                    ? "danger"
+                                    : "warning"
                               }
                             >
                               {tx.status}

@@ -15,9 +15,9 @@ export function ThemeToggle({ className }: { className?: string }) {
       size="icon"
       onClick={toggleTheme}
       aria-label={
-        theme === "dark" ? "Switch to light clay mode" : "Switch to dark clay mode"
+        theme === "dark" ? "Switch to light mode" : "Switch to dark mode"
       }
-      className={cn("h-10 w-10 rounded-2xl", className)}
+      className={cn("h-9 w-9 rounded-xl", className)}
     >
       {theme === "dark" ? (
         <Sun className="h-4 w-4 text-amber-400" />
@@ -37,7 +37,7 @@ export function BrandLogo({
 }) {
   return (
     <div className={cn("inline-flex items-center gap-2.5", className)}>
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_4px_12px_-4px_rgba(79,70,229,0.5)]">
         <GraduationCap className="h-5 w-5" />
       </span>
       {!compact && (

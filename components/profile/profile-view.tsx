@@ -7,27 +7,37 @@ import {
   ArrowRight,
   BookOpen,
   Check,
+  Flame,
   Globe,
   GraduationCap,
   LogOut,
   Mail,
+  Medal,
   Save,
   ShieldCheck,
 } from "lucide-react";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
-import type { Category, Profile } from "@/lib/types";
-import { cn, getInitials, ROLE_LABELS, SUPPORTED_LANGUAGES } from "@/lib/utils";
+import type { Category, Profile, UserStats } from "@/lib/types";
+import {
+  cn,
+  getInitials,
+  getLevelProgress,
+  ROLE_LABELS,
+  SUPPORTED_LANGUAGES,
+} from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input, Label } from "@/components/ui/input";
+import { ProgressBar } from "@/components/ui/popover";
 import { PageMotion } from "@/components/shared/motion";
 
 export function ProfileView({
   profile,
   email,
   topics,
+  stats,
 }: {
   profile: Profile;
   email: string;
@@ -36,7 +46,9 @@ export function ProfileView({
     subject: Category | null;
     root: Category | null;
   }[];
+  stats: UserStats;
 }) {
+  const lvl = getLevelProgress(stats.xp);
   const router = useRouter();
   const [fullName, setFullName] = React.useState(profile.full_name || "");
   const [languagePref, setLanguagePref] = React.useState(
@@ -141,6 +153,39 @@ export function ProfileView({
             {!signingOut && <LogOut className="h-4 w-4" />}
             Sign out
           </Button>
+        </CardContent>
+      </Card>
+
+      {/* XP, Level & Streak Card */}
+      <Card>
+        <CardContent className="p-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <Badge tone="brand" className="px-3 py-1 text-xs font-bold">
+                Level {lvl.level}
+              </Badge>
+              <span className="text-sm font-semibold text-foreground">
+                {stats.xp.toLocaleString()} XP
+              </span>
+              <span className="text-xs text-muted-foreground">
+                ({lvl.xpIntoLevel}/{lvl.xpForLevel} to Lv {lvl.level + 1})
+              </span>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-600 dark:text-amber-400">
+                <Flame className="h-4 w-4" />
+                {stats.current_streak}-day streak (best {stats.longest_streak}d)
+              </span>
+              <Button variant="outline" size="sm" asChild>
+                <Link href="/achievements">
+                  <Medal className="h-3.5 w-3.5" />
+                  Achievements
+                </Link>
+              </Button>
+            </div>
+          </div>
+          <ProgressBar value={lvl.progressPct} />
         </CardContent>
       </Card>
 
