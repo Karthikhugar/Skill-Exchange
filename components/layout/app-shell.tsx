@@ -8,6 +8,7 @@ import { motion } from "framer-motion";
 import {
   Award,
   BarChart3,
+  Calendar,
   ChevronLeft,
   ChevronRight,
   Compass,
@@ -122,6 +123,7 @@ export function AppShell({
       { label: t("nav.dashboard"), href: "/dashboard", icon: LayoutDashboard },
       { label: t("nav.library"), href: "/library", icon: Compass },
       { label: t("nav.doubts"), href: "/doubts", icon: HelpCircle },
+      { label: t("nav.sessions"), href: "/sessions", icon: Calendar },
       { label: t("nav.tests"), href: "/tests", icon: Award },
       { label: t("nav.wallet"), href: "/wallet", icon: Wallet },
       { label: t("nav.achievements"), href: "/achievements", icon: Medal },
@@ -153,6 +155,7 @@ export function AppShell({
       { label: t("nav.home"), href: "/dashboard", icon: LayoutDashboard },
       { label: t("nav.library"), href: "/library", icon: Compass },
       { label: t("nav.doubts"), href: "/doubts", icon: HelpCircle },
+      { label: t("nav.sessions"), href: "/sessions", icon: Calendar },
       { label: t("nav.tests"), href: "/tests", icon: Award },
       { label: t("nav.wallet"), href: "/wallet", icon: Wallet },
     ];

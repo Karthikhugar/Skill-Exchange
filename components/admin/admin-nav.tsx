@@ -8,6 +8,7 @@ import {
   Award,
   BarChart3,
   BookOpen,
+  Calendar,
   ClipboardCheck,
   Coins,
   FileBadge2,
@@ -40,6 +41,7 @@ export function AdminNav({
     { label: "Users", href: "/admin/users", icon: Users },
     { label: "Credits", href: "/admin/credits", icon: Coins },
     { label: "Doubts", href: "/admin/doubts", icon: HelpCircle },
+    { label: "Sessions", href: "/admin/sessions", icon: Calendar },
     { label: "Certificates", href: "/admin/certificates", icon: FileBadge2 },
     {
       label: "Fraud",
