@@ -23,6 +23,7 @@ import {
   LogOut,
   Mail,
   Medal,
+  Menu,
   MessageSquare,
   Search,
   Shield,
@@ -30,6 +31,7 @@ import {
   Upload,
   User,
   Wallet,
+  X,
 } from "lucide-react";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
@@ -75,6 +77,7 @@ export function AppShell({
   const router = useRouter();
   const [collapsed, setCollapsed] = React.useState(false);
   const [paletteOpen, setPaletteOpen] = React.useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
   const [signingOut, setSigningOut] = React.useState(false);
   const [stats, setStats] = React.useState<UserStats>(initialStats);
   const [unreadDmCount, setUnreadDmCount] = React.useState(0);
@@ -189,28 +192,15 @@ export function AppShell({
     return base;
   }, [canUpload, showAdminNav, t, unreadDmCount]);
 
-  const mobileNavItems: NavItem[] = React.useMemo(() => {
-    const items: NavItem[] = [
+  const mobileNavItems: NavItem[] = React.useMemo(
+    () => [
       { label: t("nav.home"), href: "/dashboard", icon: LayoutDashboard },
       { label: t("nav.library"), href: "/library", icon: Compass },
       { label: t("nav.doubts"), href: "/doubts", icon: HelpCircle },
       { label: t("nav.sessions"), href: "/sessions", icon: Calendar },
-      {
-        label: t("nav.messages"),
-        href: "/messages",
-        icon: Mail,
-        badge: unreadDmCount > 0 ? String(unreadDmCount) : undefined,
-      },
-      { label: t("nav.tests"), href: "/tests", icon: Award },
-      { label: t("nav.wallet"), href: "/wallet", icon: Wallet },
-    ];
-    if (showAdminNav) {
-      items.push({ label: t("nav.admin"), href: "/admin", icon: Shield });
-    } else {
-      items.push({ label: t("nav.profile"), href: "/profile", icon: User });
-    }
-    return items;
-  }, [showAdminNav, t]);
+    ],
+    [t]
+  );
 
   const handleSignOut = async () => {
     setSigningOut(true);
@@ -484,7 +474,87 @@ export function AppShell({
               </Link>
             );
           })}
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((v) => !v)}
+            aria-label="More pages"
+            className={cn(
+              "relative flex flex-col items-center gap-0.5 rounded-xl px-3 py-1.5 text-[11px] font-medium transition-colors cursor-pointer",
+              mobileMenuOpen
+                ? "text-primary"
+                : "text-muted-foreground hover:text-foreground"
+            )}
+          >
+            {unreadDmCount > 0 && (
+              <span className="absolute right-2 top-1 h-2 w-2 rounded-full bg-indigo-500" />
+            )}
+            {mobileMenuOpen ? (
+              <X className="h-4 w-4" />
+            ) : (
+              <Menu className="h-4 w-4" />
+            )}
+            <span>More</span>
+          </button>
         </nav>
+
+        {/* Mobile All-Features Sheet */}
+        {mobileMenuOpen && (
+          <div
+            className="fixed inset-0 z-40 bg-slate-950/50 backdrop-blur-sm md:hidden"
+            onClick={() => setMobileMenuOpen(false)}
+          >
+            <div
+              className="glass-overlay fixed inset-x-3 bottom-20 max-h-[70vh] overflow-y-auto rounded-3xl border p-4 shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="mb-3 flex items-center justify-between">
+                <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  All Features
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setMobileMenuOpen(false)}
+                  aria-label="Close menu"
+                  className="rounded-lg p-1 text-muted-foreground hover:text-foreground"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                {navItems.map((item) => {
+                  const Icon = item.icon;
+                  const active =
+                    pathname === item.href ||
+                    (item.href !== "/dashboard" &&
+                      pathname.startsWith(`${item.href}/`));
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className={cn(
+                        "flex items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-xs font-medium transition-colors",
+                        active
+                          ? "border-primary/40 bg-primary/10 text-primary"
+                          : "border-border/60 bg-background/50 text-foreground"
+                      )}
+                    >
+                      <span className="flex items-center gap-2 truncate">
+                        <Icon className="h-4 w-4 shrink-0" />
+                        <span className="truncate">{item.label}</span>
+                      </span>
+                      {item.badge && (
+                        <span className="rounded-full bg-indigo-500 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                          {item.badge}
+                        </span>
+                      )}
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </AssistantDrawerProvider>
   );
