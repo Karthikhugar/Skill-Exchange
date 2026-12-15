@@ -39,6 +39,11 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.next({ request });
   }
 
+  // Public shareable progress report route must never redirect to login
+  if (pathname.startsWith("/report/share")) {
+    return NextResponse.next({ request });
+  }
+
   const isProtected = PROTECTED_PREFIXES.some(
     (p) => pathname === p || pathname.startsWith(`${p}/`)
   );
