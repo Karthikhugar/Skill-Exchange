@@ -47,3 +47,26 @@
    - Have a **2-minute pre-recorded screen capture** (`demo-backup.mp4`) saved locally showing the live flow end-to-end.
    - Keep **screenshots** of `/admin` charts, `/tests/[id]` score ring, `/wallet` ledger, and Supabase RLS policy tables in a local slide deck.
    - Present the codebase & architecture directly using `docs/ER-diagram.md`, `docs/architecture.md`, `docs/sql-showcase.sql`, and `supabase/migrations/001–006.sql` in your editor.
+
+
+---
+
+## 6-Minute v2 Full Feature Demo Script
+
+1. **0:00–0:45 — Instant Static Landing & Official VTU Curriculum (`/`, `/library`):**
+   - Show instant static landing render (`10ms`), switch language EN/HI/KN, log in as learner.
+   - Open `/library` → search **`BCS303`** or drill `Engineering › VTU › 2022 Scheme › Computer Science & Engineering › Semester 3` in the lazy tree picker (zero full-tree fetch!).
+2. **0:45–1:45 — Doubt Bounty Escrow (`/doubts`):**
+   - Click **Post a doubt**, choose a VTU subject (`BCS401`), set bounty slider to 20 credits (show live balance-after preview), submit → 20 credits held in `credit_escrows`.
+   - Switch to contributor account → submit answer → switch back to asker → upvote & **Accept answer** → show instant `+20` credit payout + Realtime bell notification!
+3. **1:45–2:45 — 1:1 Mentoring Sessions (`/sessions`):**
+   - As contributor (with ≥1 approved lesson), open **My Availability** → publish a recurring weekly slot (mention PostgreSQL `btree_gist` non-overlap constraint!).
+   - As learner, browse slots → book slot → show auto-generated **Jitsi Meet** room link + click **`.ics`** calendar download → show **Complete & Rate** releasing 90% payout!
+4. **2:45–3:45 — Contributor–Learner Paid Chat (`/messages`):**
+   - From a video page, click **Chat with contributor** → unlock 30-day pass (100 credits escrowed; 72h auto-refund if unreplied).
+   - Send a live message → watch Realtime delivery + typing indicator + read receipts → contributor replies (first reply releases 70% payout!). Highlight the privacy note (admins cannot view unreported chats).
+5. **3:45–4:45 — Referrals & Progress Report (`/referrals`, `/report`):**
+   - Open `/referrals` → show 8-char code, `getSiteUrl()` invite link, WhatsApp share button, and monthly cap progress bar (`x/10`).
+   - Open `/report` → toggle `30d / 90d / All time`, click **Download PDF** (open the server-generated A4 PDF with page numbers), then click **Share link** (7d, First name only) and open `/report/share/[token]` in an Incognito window!
+6. **4:45–6:00 — Admin Control Centre (`/admin`):**
+   - Sign in with the collapsed **"Have an access key?"** 2FA field → open `/admin` → click **Run maintenance**, inspect `/admin/curriculum` (VTU CSV import), `/admin/doubts`, `/admin/sessions`, `/admin/chat-reports` (reported threads only), `/admin/referrals`, `/admin/fraud`, and `/admin/credits` (live rule editor).

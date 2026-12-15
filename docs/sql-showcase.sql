@@ -371,3 +371,85 @@ JOIN public.attempts a ON a.id = f.attempt_id
 JOIN public.tests t ON t.id = a.test_id
 GROUP BY t.id, t.title
 ORDER BY t.title;
+
+
+-- ============================================================================
+-- V2 UPGRADE SHOWCASE QUERIES (Stages 1–8)
+-- ============================================================================
+
+-- 19. Recursive CTE + GIN Materialized Path on the VTU Engineering Hierarchy
+WITH RECURSIVE vtu_branch_tree AS (
+  SELECT id, parent_id, name, type, subject_code, 0 AS depth
+  FROM public.categories
+  WHERE slug = 'vtu-2022-scheme-computer-science-and-engineering'
+  UNION ALL
+  SELECT c.id, c.parent_id, c.name, c.type, c.subject_code, t.depth + 1
+  FROM public.categories c
+  JOIN vtu_branch_tree t ON c.parent_id = t.id
+  WHERE t.depth < 3
+)
+SELECT depth, type, subject_code, name
+FROM vtu_branch_tree
+ORDER BY depth, subject_code NULLS LAST, name
+LIMIT 30;
+
+-- 20. Fast GIN Ancestor Containment: all videos under VTU 2022 CSE (including modules & topics)
+SELECT v.id, v.title, c.subject_code, c.name AS category_name
+FROM public.videos v
+JOIN public.categories c ON c.id = v.category_id
+WHERE v.status = 'approved'
+  AND (
+    c.slug = 'vtu-2022-scheme-computer-science-and-engineering'
+    OR (SELECT id FROM public.categories WHERE slug = 'vtu-2022-scheme-computer-science-and-engineering') = ANY(c.ancestors)
+  );
+
+-- 21. Fuzzy pg_trgm Search across 48,000+ VTU Subjects & Codes with Breadcrumbs
+SELECT id, subject_code, name, breadcrumb, rank_score
+FROM public.search_categories('BCS303', ARRAY['subject'], 10);
+
+-- 22. Shared Escrow Audit Summary (Doubts, 1:1 Sessions, Chat Passes)
+SELECT
+  kind,
+  status,
+  COUNT(*) AS escrow_count,
+  SUM(amount) AS total_credits
+FROM public.credit_escrows
+GROUP BY kind, status
+ORDER BY kind, status;
+
+-- 23. Doubt Bounty Leaderboard (Top Contributors by Resolved Bounties)
+SELECT
+  p.full_name,
+  COUNT(d.id) AS doubts_solved,
+  SUM(d.bounty) AS total_bounty_credits
+FROM public.doubts d
+JOIN public.doubt_answers a ON a.id = d.accepted_answer_id
+JOIN public.profiles p ON p.id = a.author_id
+WHERE d.status = 'resolved'
+GROUP BY p.id, p.full_name
+ORDER BY total_bounty_credits DESC
+LIMIT 10;
+
+-- 24. 1:1 Session Utilization & Average Mentor Rating
+SELECT
+  p.full_name AS mentor,
+  COUNT(s.id) AS total_slots,
+  COUNT(b.id) FILTER (WHERE b.status = 'completed') AS completed_sessions,
+  ROUND(AVG(b.rating)::NUMERIC, 2) AS avg_session_rating
+FROM public.session_slots s
+JOIN public.profiles p ON p.id = s.contributor_id
+LEFT JOIN public.session_bookings b ON b.slot_id = s.id
+GROUP BY p.id, p.full_name
+HAVING COUNT(s.id) > 0
+ORDER BY completed_sessions DESC;
+
+-- 25. Referral Funnel Conversion & Monthly Cap Tracking
+SELECT
+  p.full_name AS referrer,
+  COUNT(*) AS total_referrals,
+  COUNT(*) FILTER (WHERE r.status = 'rewarded') AS rewarded_count,
+  COUNT(*) FILTER (WHERE r.status = 'rewarded' AND r.rewarded_at >= date_trunc('month', NOW())) AS rewarded_this_month
+FROM public.referrals r
+JOIN public.profiles p ON p.id = r.referrer_id
+GROUP BY p.id, p.full_name
+ORDER BY rewarded_count DESC;

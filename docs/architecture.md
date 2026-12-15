@@ -78,3 +78,11 @@ flowchart LR
 - **Zero Trust Client:** Credit balances, test answers (`questions.correct_index`), role upgrades, and private videos are never trusted to client state—enforced in PostgreSQL RLS + `SECURITY DEFINER` RPCs.
 - **Session-Scoped AI Tools:** Every assistant tool runs through the authenticated user's `@supabase/ssr` client, ensuring the AI can never read another user's credits, chats, or private explanation videos.
 - **Graceful Degradation:** Rule-based SQL `recommend_videos()` powers both the Dashboard carousel and the AI assistant's offline fallback mode.
+
+
+## v2 Architecture Additions (Stages 1–8)
+- **Shared Escrow Engine (`009`):** `credit_escrows` + row-locked `SECURITY DEFINER` `hold_credits` / `release_escrow` / `refund_escrow` (revoked from client roles) unify Doubt Bounties, 1:1 Sessions, and Paid Chat Passes under one auditable `credit_transactions` ledger driven by `credit_rules`.
+- **Lazy VTU Curriculum Engine (`008`):** 48,000+ official `vtu.ac.in` nodes (`2022` & `2025` schemes) stored with trigger-maintained `ancestors UUID[]` (GIN index) + `pg_trgm` fuzzy search APIs (`/api/categories/{children,search,breadcrumbs}`) so clients never load the full tree.
+- **Realtime Layer (`009`, `012`):** Supabase Realtime `postgres_changes` powers live navbar notifications (`notifications`), live mentor chat (`dm_messages`, `dm_passes`), and ephemeral typing broadcasts (`typing:<threadId>`).
+- **Idempotent Maintenance (`009`–`012`):** `run_maintenance()` (60s-throttled lazy trigger + Admin button) expires/auto-resolves doubts, sends 1h session reminders, auto-releases undisputed sessions, and refunds unreplied 72h chat passes.
+- **Parent/Teacher Reporting (`014`):** Server-side portrait A4 PDF export (`/api/report/pdf` via `pdf-lib`) + revocable, non-indexed `/report/share/[token]` links served strictly through anon-safe `get_shared_progress_report()`.

@@ -119,3 +119,53 @@
 
 40. **How do you prevent secret leaks in Next.js client bundles and Git history?**
     All sensitive values (`GEMINI_API_KEY`, `ADMIN_ACCESS_KEY`, `ADMIN_SESSION_SECRET`) omit the `NEXT_PUBLIC_` prefix, live strictly in `.env.local` (confirmed gitignored via `git check-ignore`), are read only inside Node.js route handlers/server modules, and are never logged or sent in query strings.
+
+
+---
+
+## v2 Upgrade Viva Questions (41–55)
+
+41. **How did you diagnose and fix 1–2 minute page clicks in SkillExchange?**
+    We measured cold/warm TTFB, Postgres RTT (27ms, BLR region), and `EXPLAIN ANALYZE` before editing: removing middleware DB queries, adding 12 partial indexes + `(SELECT auth.uid())` RLS initPlan optimization, caching reference data with `React.cache()`/`unstable_cache()`, switching dev to Turbopack, and lazy-loading Recharts/Framer reduced prod warm TTFB to 10–339ms.
+
+42. **Why did you add an `ancestors UUID[]` column with a GIN index to `categories`?**
+    Our VTU curriculum tree spans 7 levels (`Engineering > VTU > Scheme > Branch > Semester > Subject > Module > Topic`) and 48,000+ nodes. Storing a trigger-maintained `ancestors[]` array lets PostgreSQL answer "all videos under CSE or BCS303" in ~11ms via a single GIN index lookup (`id = ANY(ancestors)`) without recursive joins at query time.
+
+43. **How do you prevent the client from ever downloading all 48,000 VTU categories?**
+    Every picker (`Library`, `Onboarding`, `Upload`, `Doubts`, `Sessions`, `Admin Tests`) uses a lazy `<CategoryTreePicker />` that fetches direct children on demand via `/api/categories/children?parentId=...` and runs server-side `pg_trgm` fuzzy search over `name` and `subject_code` via `/api/categories/search`.
+
+44. **How is the VTU syllabus data verified and kept maintainable?**
+    All 3,290 subjects, 11,861 modules, and 33,071 topics across VTU 2022 & 2025 schemes were extracted strictly from official `vtu.ac.in` syllabus PDFs with `source_url` stored per subject, versioned under `supabase/data/vtu/*.json`, imported via idempotent batched `scripts/import-vtu.mjs`, and extensible via `/admin/curriculum` CSV upload.
+
+45. **How does the shared `credit_escrows` system prevent double-spending or double-payouts under concurrency?**
+    `hold_credits()`, `release_escrow()`, and `refund_escrow()` are internal `SECURITY DEFINER` functions (revoked from `anon`/`authenticated`) that acquire `SELECT ... FOR UPDATE` row locks on `credit_wallets` and `credit_escrows`, enforce `UNIQUE(kind, ref_id)` idempotency, and trigger `CHECK (balance >= 0)` on every ledger write.
+
+46. **How do you keep bounty limits, payout splits, and cancellation windows configurable without code redeploys?**
+    Every numeric parameter (`bounty_min/max`, `bounty_expiry_days`, `session_free_cancel_hours`, `session_payout_pct`, `chat_pass_cost/days/reply_deadline_hours/payout_pct`, `referral_reward/monthly_cap`) lives in `credit_rules`, read inside SQL RPCs via `get_credit_rule()` and editable inline in `/admin/credits`.
+
+47. **What happens if a Doubt Bounty expires without the asker choosing an answer?**
+    Our idempotent `run_maintenance()` job calls `maintain_doubts()` with `FOR UPDATE SKIP LOCKED`: if 0 answers exist, the escrow is refunded in full; if ≥1 answer exists, the top-voted answer (earliest timestamp on ties) is automatically accepted and paid.
+
+48. **How do you prevent a contributor from creating overlapping 1:1 mentoring slots?**
+    We enabled `btree_gist` and added a PostgreSQL exclusion constraint `EXCLUDE USING gist (contributor_id WITH =, tstzrange(start_at, end_at, '[)') WITH &&) WHERE (status <> 'cancelled')` on `session_slots`, guaranteeing zero overlaps even under concurrent requests.
+
+49. **How do you prevent two learners from booking the exact same 1:1 session slot simultaneously?**
+    `book_slot()` locks the slot row with `SELECT ... FOR UPDATE`, verifies `status = 'open'`, and inserts into `session_bookings` which enforces a `UNIQUE(slot_id)` constraint — the second concurrent transaction fails atomically with no credits debited.
+
+50. **How are 1:1 meeting links and calendar invites handled without paid third-party APIs?**
+    When a learner books a slot, `book_slot()` generates an unguessable Jitsi Meet room URL (`https://meet.jit.si/SkillExchange-<24-hex>`) unless the contributor supplied a custom `https://` link, and the UI exports standards-compliant `.ics` calendar files directly in the browser.
+
+51. **How does Paid Chat enforce privacy so even admins cannot snoop on private learner–contributor conversations?**
+    RLS policies on `dm_threads`, `dm_passes`, and `dm_messages` grant admin SELECT access *only* when `is_reported_dm_thread(thread_id)` is true (`EXISTS (SELECT 1 FROM dm_reports)`). Unreported private threads return 0 rows even to admins.
+
+52. **How do you guarantee a learner cannot bypass the UI and send messages after a 30-day chat pass expires?**
+    Clients have zero direct `INSERT` RLS permission on `dm_messages`. All sends pass through `send_dm_message()`, which checks for a non-expired `active`/`pending_reply` pass, block status, and a 30 msg/min rate limit directly inside PostgreSQL.
+
+53. **How does the Referral system prevent self-referrals, duplicate claims, and referral farming?**
+    `referrals` enforces `CHECK (referrer_id <> referee_id)` and `UNIQUE(referee_id)`; dual `+25` rewards trigger only after the referee completes onboarding AND watches/unlocks their first lesson; `referral_monthly_cap` caps monthly payouts per referrer; and `scan_fraud()` flags `referral_burst` patterns (≥5 referrals in 24h).
+
+54. **How are parent/teacher Progress Report share links secured against data leaks and search engine indexing?**
+    Each link uses a random 64-hex token stored in `report_share_tokens` with configurable expiry (7/30d), revocation, and name privacy (`first_name`/`hidden`/`full`). Public `/report/share/[token]` sets `robots: noindex, nofollow` and reads strictly through `get_shared_progress_report(token)`, never exposing `user_id` or raw tables.
+
+55. **How does `getSiteUrl()` eliminate localhost redirect bugs across local development and Vercel production?**
+    `getSiteUrl()` resolves `NEXT_PUBLIC_SITE_URL` → `VERCEL_PROJECT_PRODUCTION_URL` → `VERCEL_URL` → normalized request origin, fails loudly in Vercel production if resolving to `localhost`, and is used only where absolute URLs are required (auth email redirects, QR codes, referral & share links), while all internal navigation uses relative `<Link>` routes.

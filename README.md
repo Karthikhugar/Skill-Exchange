@@ -59,3 +59,16 @@ WHERE p.id = u.id
 - Public: `/`, `/login`, `/signup`, `/verify/[code]`, `/offline`
 - Learners & Contributors: `/dashboard`, `/library`, `/video/[id]`, `/tests`, `/certificates`, `/wallet`, `/achievements`, `/leaderboard`, `/studio`, `/playlists`, `/upload`, `/assistant`, `/profile`
 - Admin Control Centre *(requires `role = 'admin'` + access key at `/login`)*: `/admin`, `/admin/review`, `/admin/tests`, `/admin/users`, `/admin/credits`, `/admin/certificates`, `/admin/fraud`
+
+
+---
+
+## SkillExchange v2 Upgrade Features (Stages 1–9)
+- **Speed & Hosting Readiness:** Static landing (`/`), zero middleware DB calls, `React.cache()` + `unstable_cache()`, 12 partial indexes + `(SELECT auth.uid())` RLS initPlan across all 44 tables, Turbopack dev (`npm run dev`), `npm run demo` (production mode), and production-safe `getSiteUrl()` (`NEXT_PUBLIC_SITE_URL` → `VERCEL_PROJECT_PRODUCTION_URL` → `VERCEL_URL`).
+- **Official VTU Engineering Curriculum:** 3,290 verified subjects, 11,861 modules, and 33,071 topics across VTU **2022 Scheme** (1st–8th Sem) and **2025 Scheme** (1st–4th Sem) extracted from `vtu.ac.in` (`supabase/data/vtu/*.json`), idempotent importer `scripts/import-vtu.mjs`, lazy `<CategoryTreePicker />` with `pg_trgm` code search, and `/admin/curriculum` CSV uploader.
+- **Doubt Bounties (`/doubts`):** Escrowed credit bounties, contributor-only answers, voting, atomic accept/payout, cancel-with-refund, automatic expiry resolution, and `/admin/doubts` moderation.
+- **1:1 Mentoring Sessions (`/sessions`):** `btree_gist` non-overlapping contributor slots with weekly recurrence, atomic booking, auto-generated Jitsi Meet rooms (or custom HTTPS links), `.ics` calendar export, free/late/mentor cancellation rules, disputes, and `/admin/sessions`.
+- **Contributor–Learner Paid Chat (`/messages`):** 30-day escrowed chat passes, first-reply 70% payout, 72h no-reply auto-refund, live Supabase Realtime messages + typing indicator + read receipts, read-only history after expiry with manual renewal, block/report with 20-message snapshot, and privacy-scoped RLS (admins see reported threads only at `/admin/chat-reports`).
+- **Referral Codes (`/referrals`):** Unambiguous 8-char codes, `/signup?ref=CODE` auto-claim, dual `+25` credit reward after onboarding + first lesson, monthly cap, WhatsApp sharing, `referral_burst` fraud scan, and `/admin/referrals`.
+- **Progress Reports (`/report` & `/report/share/[token]`):** 30d/90d/all-time learner & contributor analytics, strengths/weak topics, server-side A4 PDF export (`/api/report/pdf`), and revocable `noindex` parent/teacher share links with privacy modes.
+- **Realtime Notifications (`/notifications` + Navbar Bell):** Live unread badge & dropdown backed by Supabase Realtime.
