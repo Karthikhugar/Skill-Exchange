@@ -1,5 +1,8 @@
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import {
+  getCachedServerClient,
+  getCachedUser,
+} from "@/lib/supabase/request-cache";
 import type {
   CreditRule,
   CreditSummary,
@@ -10,10 +13,10 @@ import { WalletView } from "@/components/wallet/wallet-view";
 export const metadata = { title: "Credit Wallet" };
 
 export default async function WalletPage() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const [supabase, user] = await Promise.all([
+    getCachedServerClient(),
+    getCachedUser(),
+  ]);
   if (!user) redirect("/login");
 
   const [{ data: summary }, { data: transactions }, { data: rules }] =

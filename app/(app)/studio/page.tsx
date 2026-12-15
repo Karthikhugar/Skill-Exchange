@@ -1,7 +1,11 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Award, BarChart3 } from "lucide-react";
-import { createClient } from "@/lib/supabase/server";
+import {
+  getCachedProfile,
+  getCachedServerClient,
+  getCachedUser,
+} from "@/lib/supabase/request-cache";
 import { getT } from "@/lib/i18n/server";
 import type { ContributorAnalytics } from "@/lib/types";
 import { StudioView } from "@/components/studio/studio-view";
@@ -13,17 +17,13 @@ export const metadata = {
 };
 
 export default async function StudioPage() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const [supabase, user] = await Promise.all([
+    getCachedServerClient(),
+    getCachedUser(),
+  ]);
   if (!user) redirect("/login");
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("role, language_pref")
-    .eq("id", user.id)
-    .maybeSingle();
+  const profile = await getCachedProfile(user.id);
 
   const canAccess =
     profile?.role === "contributor" || profile?.role === "admin";

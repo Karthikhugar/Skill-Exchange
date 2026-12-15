@@ -1,6 +1,10 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import {
+  getCachedProfile,
+  getCachedUser,
+  getCachedUserStats,
+} from "@/lib/supabase/request-cache";
 import { ADMIN_COOKIE_NAME, verifyAdminSession } from "@/lib/admin-auth";
 import { getServerLocale } from "@/lib/i18n/server";
 import type { Profile, UserStats } from "@/lib/types";
@@ -38,21 +42,15 @@ export default async function AuthenticatedAppLayout({
   let isAdminSession = false;
 
   try {
-    const supabase = await createClient();
-    const { data } = await supabase.auth.getUser();
-    user = data.user;
+    user = await getCachedUser();
 
     if (user) {
-      const [{ data: profRow }, { data: statsRow }] = await Promise.all([
-        supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
-        supabase
-          .from("user_stats")
-          .select("*")
-          .eq("user_id", user.id)
-          .maybeSingle(),
+      const [profRow, statsRow] = await Promise.all([
+        getCachedProfile(user.id),
+        getCachedUserStats(user.id),
       ]);
-      profile = (profRow as Profile | null) ?? null;
-      stats = (statsRow as UserStats | null) ?? null;
+      profile = profRow;
+      stats = statsRow;
 
       if (profile?.role === "admin") {
         const cookieStore = await cookies();

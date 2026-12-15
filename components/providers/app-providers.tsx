@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { MotionConfig } from "framer-motion";
+import { domAnimation, LazyMotion, MotionConfig } from "framer-motion";
 import { Toaster } from "sonner";
 import { ThemeProvider, useTheme } from "./theme-provider";
 import { I18nProvider } from "./i18n-provider";
@@ -31,12 +31,14 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
     <ThemeProvider>
       <I18nProvider>
         <PwaProvider>
-          <MotionConfig reducedMotion="user">
-            <AppleBackdrop />
-            <RouteProgress />
-            {children}
-            <ThemedToaster />
-          </MotionConfig>
+          <LazyMotion features={domAnimation}>
+            <MotionConfig reducedMotion="user">
+              <AppleBackdrop />
+              <RouteProgress />
+              {children}
+              <ThemedToaster />
+            </MotionConfig>
+          </LazyMotion>
         </PwaProvider>
       </I18nProvider>
     </ThemeProvider>

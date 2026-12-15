@@ -1,5 +1,11 @@
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import {
+  getCachedProfile,
+  getCachedServerClient,
+  getCachedUser,
+  getCachedUserStats,
+} from "@/lib/supabase/request-cache";
+import { getCachedCategories } from "@/lib/cache/reference-data";
 import {
   enrichVideos,
   getCategoryAncestry,
@@ -25,19 +31,20 @@ import { DashboardView } from "@/components/dashboard/dashboard-view";
 export const metadata = { title: "Dashboard" };
 
 export default async function DashboardPage() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const [supabase, user] = await Promise.all([
+    getCachedServerClient(),
+    getCachedUser(),
+  ]);
 
   if (!user) redirect("/login");
 
   const [
-    { data: profile },
+    profile,
+    userStats,
+    cachedCategories,
     { data: creditSummary },
     { data: userTopicRows },
     { data: accessRows },
-    { data: categories },
     { data: videos },
     { data: stats },
     { data: uploaders },
@@ -46,10 +53,11 @@ export default async function DashboardPage() {
     { data: myUploads },
     { data: myUploadRewards },
     { data: recommendedVideos },
-    { data: userStats },
     { data: badgeProgress },
   ] = await Promise.all([
-    supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
+    getCachedProfile(user.id),
+    getCachedUserStats(user.id),
+    getCachedCategories(),
     supabase
       .from("user_credit_summary")
       .select("*")
@@ -60,7 +68,6 @@ export default async function DashboardPage() {
       .from("video_access")
       .select("video_id, via")
       .eq("user_id", user.id),
-    supabase.from("categories").select("id, parent_id, name, type, slug"),
     supabase
       .from("videos")
       .select("*")
@@ -88,11 +95,19 @@ export default async function DashboardPage() {
       .eq("user_id", user.id)
       .eq("type", "upload_reward"),
     supabase.rpc("recommend_videos", { p_user_id: user.id, p_n: 6 }),
-    supabase.from("user_stats").select("*").eq("user_id", user.id).maybeSingle(),
     supabase.rpc("get_my_badge_progress"),
   ]);
 
   if (!profile) redirect("/onboarding");
+
+  const categories =
+    cachedCategories.length > 0
+      ? cachedCategories
+      : ((
+          await supabase
+            .from("categories")
+            .select("id, parent_id, name, type, slug")
+        ).data ?? []);
 
   const allCategories = (categories ?? []) as Category[];
   const catMap = indexCategories(allCategories);

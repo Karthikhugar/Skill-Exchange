@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
-import { buildSiteUrl } from "@/lib/site-url";
 
 const VALID_OTP_TYPES = new Set<EmailOtpType>([
   "signup",
@@ -12,6 +11,12 @@ const VALID_OTP_TYPES = new Set<EmailOtpType>([
   "email",
 ]);
 
+function sameOriginRedirect(request: Request, targetPath: string) {
+  const url = new URL(targetPath, request.url);
+  if (url.hostname === "0.0.0.0") url.hostname = "localhost";
+  return NextResponse.redirect(url);
+}
+
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const code = searchParams.get("code");
@@ -20,7 +25,7 @@ export async function GET(request: Request) {
   const errorParam = searchParams.get("error") || searchParams.get("error_code");
 
   if (errorParam) {
-    return NextResponse.redirect(buildSiteUrl("/auth/confirm-error"));
+    return sameOriginRedirect(request, "/auth/confirm-error");
   }
 
   const supabase = await createClient();
@@ -42,7 +47,7 @@ export async function GET(request: Request) {
   }
 
   if (!authOk) {
-    return NextResponse.redirect(buildSiteUrl("/auth/confirm-error"));
+    return sameOriginRedirect(request, "/auth/confirm-error");
   }
 
   const {
@@ -50,7 +55,7 @@ export async function GET(request: Request) {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return NextResponse.redirect(buildSiteUrl("/auth/confirm-error"));
+    return sameOriginRedirect(request, "/auth/confirm-error");
   }
 
   const { data: profile } = await supabase
@@ -60,5 +65,5 @@ export async function GET(request: Request) {
     .maybeSingle();
 
   const target = profile?.onboarded ? "/dashboard" : "/onboarding";
-  return NextResponse.redirect(buildSiteUrl(target));
+  return sameOriginRedirect(request, target);
 }

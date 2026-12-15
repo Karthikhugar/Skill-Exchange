@@ -48,6 +48,7 @@ export function VideoCard({
     <StaggerCard className={cn("h-full", className)}>
       <Link
         href={`/video/${video.id}`}
+        prefetch={false}
         className="glass-panel group flex h-full flex-col overflow-hidden rounded-2xl border transition-[border-color,box-shadow] duration-250 ease-out hover:border-primary/50 hover:shadow-xl"
       >
         <div className="relative aspect-video w-full overflow-hidden bg-slate-900">

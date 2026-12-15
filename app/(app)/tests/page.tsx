@@ -1,5 +1,9 @@
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import {
+  getCachedServerClient,
+  getCachedUser,
+} from "@/lib/supabase/request-cache";
+import { getCachedCategories } from "@/lib/cache/reference-data";
 import { getCategoryAncestry, indexCategories } from "@/lib/categories";
 import type { AttemptRecord, Category, TestRecord } from "@/lib/types";
 import {
@@ -10,22 +14,23 @@ import {
 export const metadata = { title: "Skill Tests" };
 
 export default async function TestsPage() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const [supabase, user] = await Promise.all([
+    getCachedServerClient(),
+    getCachedUser(),
+  ]);
 
   if (!user) redirect("/login");
 
   const [
     { data: tests },
-    { data: categories },
+    cachedCategories,
     { data: userTopics },
     { data: attempts },
     { data: rewardRule },
+    { data: qCounts },
   ] = await Promise.all([
     supabase.from("tests").select("*").order("created_at", { ascending: true }),
-    supabase.from("categories").select("id, parent_id, name, type, slug"),
+    getCachedCategories(),
     supabase.from("user_topics").select("category_id").eq("user_id", user.id),
     supabase
       .from("attempts")
@@ -37,18 +42,24 @@ export default async function TestsPage() {
       .select("value")
       .eq("key", "test_pass_reward")
       .maybeSingle(),
+    supabase.rpc("get_test_question_counts"),
   ]);
 
+  const categories =
+    cachedCategories.length > 0
+      ? cachedCategories
+      : ((
+          await supabase
+            .from("categories")
+            .select("id, parent_id, name, type, slug")
+        ).data ?? []);
+
   const typedTests = (tests ?? []) as TestRecord[];
-  const qCountEntries = await Promise.all(
-    typedTests.map(async (t) => {
-      const { data } = await supabase.rpc("get_test_questions", {
-        p_test_id: t.id,
-      });
-      return [t.id, Array.isArray(data) ? data.length : 0] as const;
-    })
+  const qCountMap = new Map<string, number>(
+    ((qCounts ?? []) as { test_id: string; question_count: number }[]).map(
+      (r) => [r.test_id, Number(r.question_count ?? 0)]
+    )
   );
-  const qCountMap = new Map<string, number>(qCountEntries);
 
   const catMap = indexCategories((categories ?? []) as Category[]);
   const myTopicSet = new Set((userTopics ?? []).map((r) => r.category_id));

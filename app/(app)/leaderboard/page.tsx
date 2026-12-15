@@ -1,15 +1,18 @@
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import {
+  getCachedServerClient,
+  getCachedUser,
+} from "@/lib/supabase/request-cache";
 import type { XpLeaderboardRow } from "@/lib/types";
 import { LeaderboardView } from "@/components/gamification/leaderboard-view";
 
 export const metadata = { title: "Leaderboard" };
 
 export default async function LeaderboardPage() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const [supabase, user] = await Promise.all([
+    getCachedServerClient(),
+    getCachedUser(),
+  ]);
   if (!user) redirect("/login");
 
   const [

@@ -37,11 +37,12 @@ export async function POST(request: Request) {
   }
 
   const supabase = await createClient();
+  const origin = new URL(request.url).origin;
   const { error } = await supabase.auth.resend({
     type: "signup",
     email,
     options: {
-      emailRedirectTo: buildSiteUrl("/auth/callback"),
+      emailRedirectTo: buildSiteUrl("/auth/callback", origin),
     },
   });
 

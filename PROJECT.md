@@ -12,7 +12,7 @@ Done: Prompt 1, 2, 3, A, B, C
 
 ## v2 Upgrade Stage Log (branch: `v2-upgrade`)
 - **Stage 0 (DONE):** Audited repo & migrations `001–006`; detected existing XP/badges, certificates, EN/HI/KN i18n, fraud flags, and Contributor Studio (all reused); Vercel CLI not installed; created branch `v2-upgrade`; next migration `007`.
-- **Stage 1 (PENDING):** Speed optimization (measured before/after) + hosting readiness.
+- **Stage 1 (DONE):** Applied `007_perf_indexes_rls.sql` (12 perf indexes, 52/52 RLS policies upgraded to `(SELECT auth.uid())`, `get_test_question_counts()`), removed middleware DB queries & prefetch hits, added `React.cache()` + `unstable_cache()`, `LazyMotion`, `optimizePackageImports`, Turbopack dev + `demo` script, missing `loading.tsx` files, production-safe `getSiteUrl()` & same-origin auth callback. Prod warm TTFB: 10–320ms (all <1s); Dev Turbopack `/studio` cold 6.7s->2.0s, `/dashboard` warm 2.1s->0.67s; Supabase edge `BLR` (PG RTT 27ms, REST 80ms); regression ALL_PASS.
 - **Stage 2 (PENDING):** Engineering = verified VTU syllabus tree (lazy-loaded, hierarchical).
 - **Stage 3 (PENDING):** Shared escrow, notifications (Realtime), maintenance job, admin nav.
 - **Stage 4 (PENDING):** Doubt Bounty system.

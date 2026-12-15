@@ -1,5 +1,8 @@
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import {
+  getCachedServerClient,
+  getCachedUser,
+} from "@/lib/supabase/request-cache";
 import { getSiteUrl } from "@/lib/site-url";
 import type { CertificateRecord } from "@/lib/types";
 import {
@@ -12,10 +15,10 @@ export const metadata = {
 };
 
 export default async function CertificatesPage() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const [supabase, user] = await Promise.all([
+    getCachedServerClient(),
+    getCachedUser(),
+  ]);
   if (!user) redirect("/login");
 
   const [{ data: certRows }, { data: passedAttempts }, { data: tests }] =

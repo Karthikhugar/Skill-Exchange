@@ -1,6 +1,10 @@
 import * as React from "react";
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import {
+  getCachedServerClient,
+  getCachedUser,
+} from "@/lib/supabase/request-cache";
+import { getCachedCategories } from "@/lib/cache/reference-data";
 import { enrichVideos } from "@/lib/categories";
 import type {
   Category,
@@ -15,16 +19,16 @@ import { VideoGridSkeleton } from "@/components/shared/data-states";
 export const metadata = { title: "Skill Library" };
 
 export default async function LibraryPage() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const [supabase, user] = await Promise.all([
+    getCachedServerClient(),
+    getCachedUser(),
+  ]);
 
   if (!user) redirect("/login");
 
   const [
     { data: videos },
-    { data: categories },
+    cachedCategories,
     { data: stats },
     { data: uploaders },
     { data: accessRows },
@@ -36,7 +40,7 @@ export default async function LibraryPage() {
       .eq("status", "approved")
       .eq("kind", "lesson")
       .order("created_at", { ascending: false }),
-    supabase.from("categories").select("id, parent_id, name, type, slug"),
+    getCachedCategories(),
     supabase.from("video_stats").select("*"),
     supabase.from("uploader_profiles").select("*"),
     supabase
@@ -48,6 +52,15 @@ export default async function LibraryPage() {
       .select("category_id")
       .eq("user_id", user.id),
   ]);
+
+  const categories =
+    cachedCategories.length > 0
+      ? cachedCategories
+      : ((
+          await supabase
+            .from("categories")
+            .select("id, parent_id, name, type, slug")
+        ).data ?? []);
 
   const userTopicIds = (topicRows ?? []).map((t) => t.category_id);
 

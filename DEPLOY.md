@@ -10,6 +10,7 @@
    - `supabase/migrations/004_gamification_fraud.sql`
    - `supabase/migrations/005_certificates_analytics.sql`
    - `supabase/migrations/006_ai_feedback.sql`
+   - `supabase/migrations/007_perf_indexes_rls.sql`
 3. Verify under **Storage** that two buckets exist: `videos` (**Private**) and `thumbnails` (**Public**).
 4. **Demo Email Setting:** Under **Authentication → Providers → Email**, toggle **Confirm email** OFF if you want instant frictionless signups during live college demos (keep ON for public production).
 
@@ -30,7 +31,7 @@ git push -u origin main
 3. Add the following **Environment Variables** (Production & Preview):
    - `NEXT_PUBLIC_SUPABASE_URL`
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-   - `NEXT_PUBLIC_SITE_URL` *(e.g. `https://skillexchange.vercel.app` — used for auth redirects & certificate QR URLs)*
+   - `NEXT_PUBLIC_SITE_URL` *(e.g. `https://skillexchange.vercel.app` — required for absolute email redirects, certificate QR codes, and referral links; falls back to `VERCEL_PROJECT_PRODUCTION_URL` / `VERCEL_URL` on Vercel)*
    - `ADMIN_ACCESS_KEY` *(Server-only — second-factor key for `/admin` login)*
    - `ADMIN_SESSION_SECRET` *(Server-only — HMAC secret for signed 8h admin cookies)*
    - `GEMINI_API_KEY` *(Server-only — NEVER prefix with `NEXT_PUBLIC_`; optional fallback if omitted)*
