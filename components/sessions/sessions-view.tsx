@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
-import type { Category, UserRole } from "@/lib/types";
+import type { Category, CategoryType, UserRole } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -108,6 +108,8 @@ function defaultFutureLocalInput(hoursAhead = 3): string {
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
+
+const HOST_SELECTABLE_TYPES: CategoryType[] = ["subject", "module", "topic"];
 
 function getErrMsg(err: unknown, fallback: string): string {
   if (err && typeof err === "object" && "message" in err && typeof (err as { message: unknown }).message === "string") {
@@ -203,20 +205,24 @@ export function SessionsView({
   const [disputeReason, setDisputeReason] = React.useState("");
   const [disputeBusy, setDisputeBusy] = React.useState(false);
 
-  // Host availability form
+  // Host availability form (initialized client-side to avoid Vercel UTC vs local timezone mismatch)
   const [hostCatId, setHostCatId] = React.useState("");
   const [hostCatSummary, setHostCatSummary] =
     React.useState<SelectedCategorySummary | null>(null);
-  const [startLocal, setStartLocal] = React.useState(() =>
-    defaultFutureLocalInput(3)
-  );
+  const [startLocal, setStartLocal] = React.useState("");
   const [durationMin, setDurationMin] = React.useState(45);
   const [priceCredits, setPriceCredits] = React.useState(40);
   const [weeksCount, setWeeksCount] = React.useState(1);
   const [customUrl, setCustomUrl] = React.useState("");
   const [creatingSlot, setCreatingSlot] = React.useState(false);
+  const [formError, setFormError] = React.useState<string | null>(null);
+  const [nowMs, setNowMs] = React.useState<number>(() => Date.now());
 
-  const nowMs = Date.now();
+  React.useEffect(() => {
+    setNowMs(Date.now());
+    setStartLocal((prev) => prev || defaultFutureLocalInput(3));
+  }, []);
+
   const minBookMs = nowMs + rules.minNoticeHours * 3600 * 1000;
 
   const openSlots = React.useMemo(
@@ -258,7 +264,7 @@ export function SessionsView({
       setTab("my");
       router.refresh();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Booking failed.");
+      toast.error(getErrMsg(err, "Booking failed."));
     } finally {
       setBookingBusy(false);
     }
@@ -291,7 +297,7 @@ export function SessionsView({
       }
       router.refresh();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Cancellation failed.");
+      toast.error(getErrMsg(err, "Cancellation failed."));
     }
   };
 
@@ -319,7 +325,7 @@ export function SessionsView({
       setRateReview("");
       router.refresh();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Completion failed.");
+      toast.error(getErrMsg(err, "Completion failed."));
     } finally {
       setRateBusy(false);
     }
@@ -350,7 +356,7 @@ export function SessionsView({
       setDisputeBooking(null);
       setDisputeReason("");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Dispute failed.");
+      toast.error(getErrMsg(err, "Dispute failed."));
     } finally {
       setDisputeBusy(false);
     }
@@ -358,23 +364,47 @@ export function SessionsView({
 
   const handleCreateSlots = async (e: React.FormEvent) => {
     e.preventDefault();
+    setFormError(null);
+
     if (!hostCatId) {
-      toast.error("Please select a subject or topic first.");
+      const msg = "Please select a subject, module, or topic first.";
+      setFormError(msg);
+      toast.error(msg);
       return;
     }
     if (!startLocal) {
-      toast.error("Please select a start date & time.");
+      const msg = "Please select a start date & time.";
+      setFormError(msg);
+      toast.error(msg);
       return;
     }
     const parsedStart = new Date(startLocal);
     if (Number.isNaN(parsedStart.getTime())) {
-      toast.error("Invalid start date & time.");
+      const msg = "Invalid start date & time.";
+      setFormError(msg);
+      toast.error(msg);
       return;
     }
     if (parsedStart.getTime() <= Date.now() + 30 * 60 * 1000) {
-      toast.error("Start time must be at least 30 minutes in the future.");
+      const msg = "Start time must be at least 30 minutes in the future.";
+      setFormError(msg);
+      toast.error(msg);
       return;
     }
+    if (!Number.isFinite(priceCredits) || priceCredits < 5 || priceCredits > 1000) {
+      const msg = "Price must be between 5 and 1000 credits.";
+      setFormError(msg);
+      toast.error(msg);
+      return;
+    }
+    const trimmedUrl = customUrl.trim();
+    if (trimmedUrl && !/^https:\/\//i.test(trimmedUrl)) {
+      const msg = "Custom meeting link must start with https:// (or leave blank for Jitsi).";
+      setFormError(msg);
+      toast.error(msg);
+      return;
+    }
+
     setCreatingSlot(true);
     try {
       const isoStart = parsedStart.toISOString();
@@ -383,9 +413,9 @@ export function SessionsView({
         p_category_id: hostCatId,
         p_start_at: isoStart,
         p_duration_min: durationMin,
-        p_price_credits: priceCredits,
+        p_price_credits: Math.round(priceCredits),
         p_weeks_count: weeksCount,
-        p_custom_meeting_url: customUrl.trim() || null,
+        p_custom_meeting_url: trimmedUrl || null,
       });
       if (error) throw error;
 
@@ -406,9 +436,9 @@ export function SessionsView({
             category_ancestors: [],
             start_at: sDate.toISOString(),
             end_at: eDate.toISOString(),
-            price_credits: priceCredits,
+            price_credits: Math.round(priceCredits),
             status: "open",
-            custom_meeting_url: customUrl.trim() || null,
+            custom_meeting_url: trimmedUrl || null,
           };
         });
         setSlots((prev) =>
@@ -421,9 +451,12 @@ export function SessionsView({
       toast.success(`Published ${data?.created_count ?? weeksCount} availability slot(s)!`);
       setStartLocal(defaultFutureLocalInput(24));
       setCustomUrl("");
+      setFormError(null);
       router.refresh();
     } catch (err) {
-      toast.error(getErrMsg(err, "Could not create slots."));
+      const msg = getErrMsg(err, "Could not create slots.");
+      setFormError(msg);
+      toast.error(msg);
     } finally {
       setCreatingSlot(false);
     }
@@ -439,7 +472,7 @@ export function SessionsView({
       setSlots((prev) => prev.filter((s) => s.id !== slotId));
       toast.success("Availability slot removed.");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not cancel slot.");
+      toast.error(getErrMsg(err, "Could not cancel slot."));
     }
   };
 
@@ -733,13 +766,13 @@ export function SessionsView({
                   }
                 />
               ) : (
-                <form onSubmit={handleCreateSlots} className="space-y-4">
+                <form onSubmit={handleCreateSlots} noValidate className="space-y-4">
                   <div className="space-y-1.5">
                     <Label>Subject / Topic</Label>
                     <CategoryTreePicker
                       mode="single"
                       compact
-                      selectableTypes={["subject", "module", "topic"]}
+                      selectableTypes={HOST_SELECTABLE_TYPES}
                       initialRoots={rootCategories}
                       selectedIds={hostCatId ? [hostCatId] : []}
                       selectedSummaries={hostCatSummary ? [hostCatSummary] : []}
@@ -747,6 +780,7 @@ export function SessionsView({
                       onChange={(ids, summaries) => {
                         setHostCatId(ids[0] ?? "");
                         setHostCatSummary(summaries[0] ?? null);
+                        setFormError(null);
                       }}
                     />
                   </div>
@@ -757,9 +791,11 @@ export function SessionsView({
                       <Input
                         id="slot-start"
                         type="datetime-local"
-                        min={defaultFutureLocalInput(1)}
                         value={startLocal}
-                        onChange={(e) => setStartLocal(e.target.value)}
+                        onChange={(e) => {
+                          setStartLocal(e.target.value);
+                          setFormError(null);
+                        }}
                       />
                     </div>
                     <div className="space-y-1.5">
@@ -820,8 +856,17 @@ export function SessionsView({
                   </div>
 
                   <p className="text-xs text-muted-foreground">
-                    You earn {rules.payoutPct}% ({Math.floor((priceCredits * rules.payoutPct) / 100)} credits) upon session completion.
+                    You earn {rules.payoutPct}% ({Math.floor((priceCredits * rules.payoutPct) / 100)} credits) upon session completion. Learners can book slots starting at least {rules.minNoticeHours}h from now.
                   </p>
+
+                  {formError && (
+                    <div
+                      role="alert"
+                      className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300"
+                    >
+                      {formError}
+                    </div>
+                  )}
 
                   <Button type="submit" loading={creatingSlot} className="w-full">
                     <Plus className="h-4 w-4" />
