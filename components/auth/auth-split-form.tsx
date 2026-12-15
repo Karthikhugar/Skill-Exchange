@@ -160,6 +160,8 @@ export function AuthSplitForm({ mode }: { mode: "login" | "signup" }) {
           }
         }
         const supabase = createClient();
+        const fallbackOrigin =
+          typeof window !== "undefined" ? window.location.origin : undefined;
         const { data, error } = await supabase.auth.signUp({
           email: email.trim(),
           password,
@@ -168,12 +170,25 @@ export function AuthSplitForm({ mode }: { mode: "login" | "signup" }) {
               full_name: fullName.trim(),
               ...(cleanRef ? { referral_code: cleanRef } : {}),
             },
-            emailRedirectTo: buildSiteUrl("/auth/callback"),
+            emailRedirectTo: buildSiteUrl("/auth/callback", fallbackOrigin),
           },
         });
         if (error) {
           setFormError(error.message);
           toast.error(error.message);
+          return;
+        }
+
+        // Supabase returns an empty identities array (and sends no email) if the email is already registered
+        if (
+          data.user &&
+          Array.isArray(data.user.identities) &&
+          data.user.identities.length === 0
+        ) {
+          const msg =
+            "An account with this email already exists. Please sign in instead, or use a new email address.";
+          setFormError(msg);
+          toast.error(msg);
           return;
         }
 
