@@ -13,9 +13,12 @@ import {
   Star,
   X,
 } from "lucide-react";
-import type { Category, CategoryTreeNode, EnrichedVideo } from "@/lib/types";
-import { buildCategoryTree, getDescendantTopicIds } from "@/lib/categories";
+import type { Category, EnrichedVideo } from "@/lib/types";
 import { cn, SUPPORTED_LANGUAGES } from "@/lib/utils";
+import {
+  CategoryTreePicker,
+  type SelectedCategorySummary,
+} from "@/components/shared/category-tree-picker";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -31,10 +34,12 @@ const PAGE_SIZE = 9;
 
 export function LibraryView({
   initialVideos,
+  rootCategories,
   categories,
   userTopicIds,
 }: {
   initialVideos: EnrichedVideo[];
+  rootCategories: Category[];
   categories: Category[];
   userTopicIds: string[];
 }) {
@@ -45,7 +50,8 @@ export function LibraryView({
   const [selectedCategoryId, setSelectedCategoryId] = React.useState<string>(
     searchParams.get("category") || ""
   );
-  const [selectedSubjectId, setSelectedSubjectId] = React.useState<string>("");
+  const [selectedCategorySummary, setSelectedCategorySummary] =
+    React.useState<SelectedCategorySummary | null>(null);
   const [selectedLanguage, setSelectedLanguage] = React.useState<string>("All");
   const [minRating, setMinRating] = React.useState<number>(0);
   const [sortBy, setSortBy] = React.useState<SortMode>("credibility");
@@ -53,16 +59,26 @@ export function LibraryView({
   const [debouncedSearch, setDebouncedSearch] = React.useState<string>("");
   const [page, setPage] = React.useState<number>(1);
   const [mobileDrawerOpen, setMobileDrawerOpen] = React.useState(false);
-  const [expandedNodes, setExpandedNodes] = React.useState<Record<string, boolean>>(
-    {}
-  );
 
   // Sync URL ?category= changes (e.g. from Cmd+K palette or Dashboard topic click)
   React.useEffect(() => {
     const paramCat = searchParams.get("category") || "";
     setSelectedCategoryId(paramCat);
     setPage(1);
-  }, [searchParams]);
+    if (paramCat) {
+      const found = categories.find((c) => c.id === paramCat);
+      if (found) {
+        setSelectedCategorySummary({
+          id: found.id,
+          name: found.name,
+          type: found.type,
+          subject_code: found.subject_code,
+        });
+      }
+    } else {
+      setSelectedCategorySummary(null);
+    }
+  }, [searchParams, categories]);
 
   // Debounce search input 300ms
   React.useEffect(() => {
@@ -73,44 +89,24 @@ export function LibraryView({
     return () => clearTimeout(timer);
   }, [searchInput]);
 
-  const tree = React.useMemo(
-    () => buildCategoryTree(categories),
-    [categories]
-  );
-
-  const subjects = React.useMemo(
-    () =>
-      categories
-        .filter((c) => c.type === "subject")
-        .sort((a, b) => a.name.localeCompare(b.name)),
-    [categories]
-  );
-
   const selectedCategoryObj = React.useMemo(
-    () => categories.find((c) => c.id === selectedCategoryId) ?? null,
-    [categories, selectedCategoryId]
+    () =>
+      selectedCategorySummary ??
+      categories.find((c) => c.id === selectedCategoryId) ??
+      null,
+    [categories, selectedCategoryId, selectedCategorySummary]
   );
-
-  const allowedCategoryIds = React.useMemo(() => {
-    if (!selectedCategoryId) return null;
-    return getDescendantTopicIds(selectedCategoryId, categories);
-  }, [selectedCategoryId, categories]);
-
-  const allowedSubjectTopicIds = React.useMemo(() => {
-    if (!selectedSubjectId) return null;
-    return getDescendantTopicIds(selectedSubjectId, categories);
-  }, [selectedSubjectId, categories]);
 
   const filteredVideos = React.useMemo(() => {
     const list = initialVideos.filter((v) => {
-      if (allowedCategoryIds && !allowedCategoryIds.has(v.category_id)) {
-        return false;
-      }
-      if (
-        allowedSubjectTopicIds &&
-        !allowedSubjectTopicIds.has(v.category_id)
-      ) {
-        return false;
+      if (selectedCategoryId) {
+        const ancestors = v.category?.ancestors ?? [];
+        const matchesHierarchy =
+          v.category_id === selectedCategoryId ||
+          ancestors.includes(selectedCategoryId) ||
+          v.subject?.id === selectedCategoryId ||
+          v.root?.id === selectedCategoryId;
+        if (!matchesHierarchy) return false;
       }
       if (selectedLanguage !== "All" && v.language !== selectedLanguage) {
         return false;
@@ -125,6 +121,7 @@ export function LibraryView({
           v.language,
           v.uploader?.full_name ?? "",
           v.category?.name ?? "",
+          v.category?.subject_code ?? "",
           v.subject?.name ?? "",
           v.root?.name ?? "",
         ]
@@ -155,8 +152,7 @@ export function LibraryView({
     });
   }, [
     initialVideos,
-    allowedCategoryIds,
-    allowedSubjectTopicIds,
+    selectedCategoryId,
     selectedLanguage,
     minRating,
     debouncedSearch,
@@ -172,13 +168,12 @@ export function LibraryView({
 
   const activeFilterCount =
     (selectedCategoryId ? 1 : 0) +
-    (selectedSubjectId ? 1 : 0) +
     (selectedLanguage !== "All" ? 1 : 0) +
     (minRating > 0 ? 1 : 0);
 
   const resetFilters = () => {
     setSelectedCategoryId("");
-    setSelectedSubjectId("");
+    setSelectedCategorySummary(null);
     setSelectedLanguage("All");
     setMinRating(0);
     setSearchInput("");
@@ -187,70 +182,19 @@ export function LibraryView({
     router.replace("/library");
   };
 
-  const toggleExpand = (id: string) => {
-    setExpandedNodes((prev) => ({ ...prev, [id]: !prev[id] }));
-  };
-
-  const handleSelectCategory = (id: string) => {
-    const next = selectedCategoryId === id ? "" : id;
-    setSelectedCategoryId(next);
+  const handleSelectCategory = (
+    id: string,
+    summary?: SelectedCategorySummary | null
+  ) => {
+    setSelectedCategoryId(id);
+    setSelectedCategorySummary(summary ?? null);
     setPage(1);
-    if (next) {
-      router.replace(`/library?category=${next}`, { scroll: false });
+    if (id) {
+      router.replace(`/library?category=${id}`, { scroll: false });
     } else {
       router.replace("/library", { scroll: false });
     }
   };
-
-  const renderTreeNodes = (nodes: CategoryTreeNode[], depth = 0) => (
-    <ul className={cn("space-y-1", depth > 0 && "ml-3 border-l border-border/70 pl-2.5")}>
-      {nodes.map((node) => {
-        const hasChildren = node.children.length > 0;
-        const isExpanded = Boolean(expandedNodes[node.id]);
-        const isSelected = selectedCategoryId === node.id;
-        const isUserTopic = userTopicIds.includes(node.id);
-
-        return (
-          <li key={node.id}>
-            <div className="flex items-center gap-1">
-              {hasChildren ? (
-                <button
-                  type="button"
-                  onClick={() => toggleExpand(node.id)}
-                  aria-label={isExpanded ? `Collapse ${node.name}` : `Expand ${node.name}`}
-                  className="rounded-md p-1 text-muted-foreground hover:bg-secondary hover:text-foreground cursor-pointer"
-                >
-                  {isExpanded ? (
-                    <ChevronDown className="h-3.5 w-3.5" />
-                  ) : (
-                    <ChevronRight className="h-3.5 w-3.5" />
-                  )}
-                </button>
-              ) : (
-                <span className="w-5 shrink-0" />
-              )}
-              <button
-                type="button"
-                onClick={() => handleSelectCategory(node.id)}
-                className={cn(
-                  "flex flex-1 items-center justify-between gap-1.5 rounded-lg px-2 py-1.5 text-left text-xs font-medium transition-colors cursor-pointer",
-                  isSelected
-                    ? "bg-indigo-500/15 text-indigo-500 dark:text-indigo-300"
-                    : "text-foreground/85 hover:bg-secondary/70"
-                )}
-              >
-                <span className="truncate">{node.name}</span>
-                {isUserTopic && (
-                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-indigo-500" title="Your trial topic" />
-                )}
-              </button>
-            </div>
-            {hasChildren && isExpanded && renderTreeNodes(node.children, depth + 1)}
-          </li>
-        );
-      })}
-    </ul>
-  );
 
   const filterPanelBody = (
     <div className="space-y-6">
@@ -281,32 +225,6 @@ export function LibraryView({
         </div>
       </div>
 
-      {/* Subject Filter */}
-      <div className="space-y-2">
-        <label
-          htmlFor="subject-filter"
-          className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
-        >
-          Subject
-        </label>
-        <select
-          id="subject-filter"
-          value={selectedSubjectId}
-          onChange={(e) => {
-            setSelectedSubjectId(e.target.value);
-            setPage(1);
-          }}
-          className="h-10 w-full rounded-xl border border-input bg-background px-3 text-xs text-foreground focus-visible:border-indigo-500"
-        >
-          <option value="">All subjects</option>
-          {subjects.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.name}
-            </option>
-          ))}
-        </select>
-      </div>
-
       {/* Min Rating Slider */}
       <div className="space-y-2">
         <div className="flex items-center justify-between">
@@ -330,25 +248,36 @@ export function LibraryView({
         />
       </div>
 
-      {/* Category Tree Accordion */}
+      {/* Lazy Curriculum Tree Picker (VTU + All Boards) */}
       <div className="space-y-2.5">
         <div className="flex items-center justify-between">
           <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            Board / Level Tree
+            Curriculum / VTU Tree
           </p>
           {selectedCategoryId && (
             <button
               type="button"
-              onClick={() => handleSelectCategory("")}
+              onClick={() => handleSelectCategory("", null)}
               className="text-[11px] font-medium text-indigo-500 hover:underline cursor-pointer"
             >
               Clear
             </button>
           )}
         </div>
-        <div className="max-h-[340px] overflow-y-auto pr-1">
-          {renderTreeNodes(tree)}
-        </div>
+        <CategoryTreePicker
+          mode="single"
+          selectableTypes="any"
+          compact
+          initialRoots={rootCategories}
+          selectedIds={selectedCategoryId ? [selectedCategoryId] : []}
+          selectedSummaries={
+            selectedCategorySummary ? [selectedCategorySummary] : []
+          }
+          placeholder="Search VTU code (BCS303) or topic..."
+          onChange={(ids, summaries) =>
+            handleSelectCategory(ids[0] ?? "", summaries[0] ?? null)
+          }
+        />
       </div>
 
       {activeFilterCount > 0 && (
@@ -456,19 +385,6 @@ export function LibraryView({
                 type="button"
                 onClick={() => handleSelectCategory("")}
                 aria-label="Remove category filter"
-                className="cursor-pointer"
-              >
-                <X className="h-3 w-3" />
-              </button>
-            </Badge>
-          )}
-          {selectedSubjectId && (
-            <Badge tone="brand" className="gap-1.5 py-1 pl-3 pr-2">
-              {subjects.find((s) => s.id === selectedSubjectId)?.name}
-              <button
-                type="button"
-                onClick={() => setSelectedSubjectId("")}
-                aria-label="Remove subject filter"
                 className="cursor-pointer"
               >
                 <X className="h-3 w-3" />

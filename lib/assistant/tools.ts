@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Category, CreditRule, RecommendedVideo, VideoRef } from "@/lib/types";
+import { fetchCategoriesWithAncestors } from "@/lib/cache/reference-data";
 import { getCategoryAncestry, indexCategories } from "@/lib/categories";
 
 export interface ToolExecutionContext {
@@ -122,7 +123,7 @@ export async function runAssistantTool(
     const language = String(args.language ?? "").trim().toLowerCase();
     const minRating = Number(args.min_rating ?? 0) || 0;
 
-    const [{ data: videos }, { data: categories }, { data: stats }, { data: uploaders }] =
+    const [{ data: videos }, { data: stats }, { data: uploaders }] =
       await Promise.all([
         supabase
           .from("videos")
@@ -130,12 +131,15 @@ export async function runAssistantTool(
           .eq("status", "approved")
           .eq("kind", "lesson")
           .limit(60),
-        supabase.from("categories").select("id, parent_id, name, type, slug"),
         supabase.from("video_stats").select("*"),
         supabase.from("uploader_profiles").select("id, full_name"),
       ]);
 
-    const catMap = indexCategories((categories ?? []) as Category[]);
+    const categories = await fetchCategoriesWithAncestors(
+      supabase,
+      (videos ?? []).map((v) => v.category_id)
+    );
+    const catMap = indexCategories(categories);
     const statMap = new Map<string, { avg_rating: number; rating_count: number; credibility_score: number }>();
     (stats ?? []).forEach((s) => statMap.set(s.video_id, s));
     const uploaderMap = new Map<string, string>();
@@ -216,10 +220,9 @@ export async function runAssistantTool(
   }
 
   if (name === "get_my_progress") {
-    const [{ data: topicRows }, { data: categories }, { data: tests }, { data: attempts }, { data: trialAccess }] =
+    const [{ data: topicRows }, { data: tests }, { data: attempts }, { data: trialAccess }] =
       await Promise.all([
         supabase.from("user_topics").select("category_id").eq("user_id", userId),
-        supabase.from("categories").select("id, parent_id, name, type, slug"),
         supabase.from("tests").select("id, title, category_id, pass_mark, difficulty"),
         supabase
           .from("attempts")
@@ -233,7 +236,11 @@ export async function runAssistantTool(
           .eq("via", "trial"),
       ]);
 
-    const catMap = indexCategories((categories ?? []) as Category[]);
+    const categories = await fetchCategoriesWithAncestors(
+      supabase,
+      (topicRows ?? []).map((r) => r.category_id)
+    );
+    const catMap = indexCategories(categories);
     const myTopics = (topicRows ?? []).map((r) => catMap.get(r.category_id)?.name).filter(Boolean);
     const testMap = new Map<string, { title: string; pass_mark: number }>();
     (tests ?? []).forEach((t) => testMap.set(t.id, { title: t.title, pass_mark: t.pass_mark }));

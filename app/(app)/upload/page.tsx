@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import type { Category, Profile, VideoRecord } from "@/lib/types";
+import { getCachedRootCategories } from "@/lib/cache/reference-data";
+import type { Profile, VideoRecord } from "@/lib/types";
 import { UploadView } from "@/components/upload/upload-view";
 
 export const metadata = { title: "Upload Lesson" };
@@ -13,10 +14,10 @@ export default async function UploadPage() {
 
   if (!user) redirect("/login");
 
-  const [{ data: profile }, { data: categories }, { data: myVideos }] =
+  const [{ data: profile }, rootCategories, { data: myVideos }] =
     await Promise.all([
       supabase.from("profiles").select("*").eq("id", user.id).single(),
-      supabase.from("categories").select("id, parent_id, name, type, slug"),
+      getCachedRootCategories(),
       supabase
         .from("videos")
         .select("*")
@@ -30,7 +31,7 @@ export default async function UploadPage() {
   return (
     <UploadView
       profile={profile as Profile}
-      categories={(categories ?? []) as Category[]}
+      rootCategories={rootCategories}
       initialMyVideos={(myVideos ?? []) as VideoRecord[]}
     />
   );

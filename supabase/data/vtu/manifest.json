@@ -1,0 +1,1118 @@
+{
+  "source": "https://vtu.ac.in/en/b-e-scheme-syllabus/",
+  "extracted_at": "2026-12-15T20:53:10.899Z",
+  "schemes": {
+    "2022 Scheme (First Year)": {
+      "branches": 2,
+      "subjects": 40,
+      "modules": 196,
+      "topics": 528,
+      "branchStats": [
+        {
+          "branch": "First Year - Physics Cycle",
+          "semesters": [
+            1,
+            2
+          ],
+          "subjects": 36,
+          "modules": 176,
+          "topics": 468
+        },
+        {
+          "branch": "First Year - Chemistry Cycle",
+          "semesters": [
+            1,
+            2
+          ],
+          "subjects": 4,
+          "modules": 20,
+          "topics": 60
+        }
+      ]
+    },
+    "2022 Scheme (3rd-8th Sem)": {
+      "branches": 43,
+      "subjects": 2277,
+      "modules": 8939,
+      "topics": 24468,
+      "branchStats": [
+        {
+          "branch": "Civil engineering",
+          "semesters": [
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "subjects": 54,
+          "modules": 240,
+          "topics": 617
+        },
+        {
+          "branch": "Mining Engineering",
+          "semesters": [
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "subjects": 51,
+          "modules": 210,
+          "topics": 579
+        },
+        {
+          "branch": "Computer Science & Engineering",
+          "semesters": [
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "subjects": 56,
+          "modules": 220,
+          "topics": 618
+        },
+        {
+          "branch": "Computer Engineering",
+          "semesters": [
+            1,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "subjects": 56,
+          "modules": 220,
+          "topics": 610
+        },
+        {
+          "branch": "Artificial Intelligence & Data Science",
+          "semesters": [
+            1,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "subjects": 60,
+          "modules": 220,
+          "topics": 611
+        },
+        {
+          "branch": "Artificial Intelligence and Machine Learning",
+          "semesters": [
+            1,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "subjects": 60,
+          "modules": 220,
+          "topics": 617
+        },
+        {
+          "branch": "Biotechnology",
+          "semesters": [
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "subjects": 60,
+          "modules": 255,
+          "topics": 765
+        },
+        {
+          "branch": "Computer & Communication Engineering",
+          "semesters": [
+            1,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "subjects": 57,
+          "modules": 220,
+          "topics": 604
+        },
+        {
+          "branch": "Computer Science & Business System",
+          "semesters": [
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "subjects": 57,
+          "modules": 225,
+          "topics": 626
+        },
+        {
+          "branch": "Computer Science & Design",
+          "semesters": [
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "subjects": 58,
+          "modules": 210,
+          "topics": 600
+        },
+        {
+          "branch": "Computer Science & Engineering (IoT)",
+          "semesters": [
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "subjects": 57,
+          "modules": 220,
+          "topics": 616
+        },
+        {
+          "branch": "CSE (Artificial Intelligence & Machine Learning)",
+          "semesters": [
+            1,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "subjects": 60,
+          "modules": 220,
+          "topics": 624
+        },
+        {
+          "branch": "CSE (Artificial Intelligence)",
+          "semesters": [
+            1,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "subjects": 58,
+          "modules": 215,
+          "topics": 612
+        },
+        {
+          "branch": "CSE (Cyber Security)",
+          "semesters": [
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "subjects": 57,
+          "modules": 230,
+          "topics": 634
+        },
+        {
+          "branch": "CSE (Data Science)",
+          "semesters": [
+            1,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "subjects": 60,
+          "modules": 220,
+          "topics": 612
+        },
+        {
+          "branch": "CSE (IoT & Cyber Security including Block Chain Technology)",
+          "semesters": [
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "subjects": 58,
+          "modules": 230,
+          "topics": 639
+        },
+        {
+          "branch": "Data Science",
+          "semesters": [
+            1,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "subjects": 61,
+          "modules": 225,
+          "topics": 624
+        },
+        {
+          "branch": "Information Science & Engineering",
+          "semesters": [
+            1,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "subjects": 56,
+          "modules": 220,
+          "topics": 620
+        },
+        {
+          "branch": "Computer Science",
+          "semesters": [
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "subjects": 55,
+          "modules": 220,
+          "topics": 620
+        },
+        {
+          "branch": "Electronics & Communication Engineering",
+          "semesters": [
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "subjects": 56,
+          "modules": 218,
+          "topics": 611
+        },
+        {
+          "branch": "Biomedical Engineering",
+          "semesters": [
+            3,
+            4
+          ],
+          "subjects": 26,
+          "modules": 95,
+          "topics": 262
+        },
+        {
+          "branch": "Electrical & Electronics Engineering",
+          "semesters": [
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "subjects": 51,
+          "modules": 190,
+          "topics": 540
+        },
+        {
+          "branch": "Electronics & Instrumentation Engineering",
+          "semesters": [
+            3,
+            4
+          ],
+          "subjects": 26,
+          "modules": 90,
+          "topics": 255
+        },
+        {
+          "branch": "Electronics & Telecommunication Engineering",
+          "semesters": [
+            3,
+            4,
+            5,
+            7
+          ],
+          "subjects": 44,
+          "modules": 180,
+          "topics": 505
+        },
+        {
+          "branch": "Industrial IoT",
+          "semesters": [
+            3,
+            4
+          ],
+          "subjects": 14,
+          "modules": 5,
+          "topics": 15
+        },
+        {
+          "branch": "Electronics Engineering (VLSI Design and Technology)",
+          "semesters": [
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "subjects": 48,
+          "modules": 180,
+          "topics": 504
+        },
+        {
+          "branch": "Electronics Communication (Advanced Communication Technology)",
+          "semesters": [
+            3,
+            4
+          ],
+          "subjects": 24,
+          "modules": 88,
+          "topics": 234
+        },
+        {
+          "branch": "Electronics and Computer Engineering",
+          "semesters": [
+            3,
+            5,
+            6,
+            7
+          ],
+          "subjects": 44,
+          "modules": 185,
+          "topics": 520
+        },
+        {
+          "branch": "Aeronautical Engineering",
+          "semesters": [
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "subjects": 59,
+          "modules": 265,
+          "topics": 606
+        },
+        {
+          "branch": "Aerospace Engineering",
+          "semesters": [
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "subjects": 59,
+          "modules": 275,
+          "topics": 617
+        },
+        {
+          "branch": "Agricultural Engineering",
+          "semesters": [
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "subjects": 56,
+          "modules": 252,
+          "topics": 689
+        },
+        {
+          "branch": "Automobile Engineering",
+          "semesters": [
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "subjects": 66,
+          "modules": 255,
+          "topics": 714
+        },
+        {
+          "branch": "Chemical Engineering",
+          "semesters": [
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "subjects": 63,
+          "modules": 270,
+          "topics": 657
+        },
+        {
+          "branch": "Industrial & Production Engineering",
+          "semesters": [
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "subjects": 77,
+          "modules": 255,
+          "topics": 710
+        },
+        {
+          "branch": "Marine Engineering",
+          "semesters": [
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "subjects": 53,
+          "modules": 225,
+          "topics": 600
+        },
+        {
+          "branch": "Mechanical & Smart Manufacturing",
+          "semesters": [
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "subjects": 46,
+          "modules": 211,
+          "topics": 622
+        },
+        {
+          "branch": "Mechanical Engineering",
+          "semesters": [
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "subjects": 46,
+          "modules": 87,
+          "topics": 247
+        },
+        {
+          "branch": "Mechatronics",
+          "semesters": [
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "subjects": 43,
+          "modules": 175,
+          "topics": 458
+        },
+        {
+          "branch": "Robotics & Automation",
+          "semesters": [
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "subjects": 53,
+          "modules": 235,
+          "topics": 639
+        },
+        {
+          "branch": "Robotics and Artificial Intelligence",
+          "semesters": [
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "subjects": 55,
+          "modules": 223,
+          "topics": 615
+        },
+        {
+          "branch": "Silk Technology",
+          "semesters": [
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "subjects": 58,
+          "modules": 240,
+          "topics": 638
+        },
+        {
+          "branch": "Textile Technology",
+          "semesters": [
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "subjects": 58,
+          "modules": 240,
+          "topics": 640
+        },
+        {
+          "branch": "Smart Agritech",
+          "semesters": [
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "subjects": 61,
+          "modules": 260,
+          "topics": 722
+        }
+      ]
+    },
+    "2025 Scheme (First Year)": {
+      "branches": 2,
+      "subjects": 57,
+      "modules": 220,
+      "topics": 640,
+      "branchStats": [
+        {
+          "branch": "First Year - Physics Cycle",
+          "semesters": [
+            1,
+            2
+          ],
+          "subjects": 46,
+          "modules": 170,
+          "topics": 495
+        },
+        {
+          "branch": "First Year - Chemistry Cycle",
+          "semesters": [
+            1
+          ],
+          "subjects": 11,
+          "modules": 50,
+          "topics": 145
+        }
+      ]
+    },
+    "2025 Scheme (3rd-4th Sem)": {
+      "branches": 46,
+      "subjects": 916,
+      "modules": 2506,
+      "topics": 7435,
+      "branchStats": [
+        {
+          "branch": "Aeronautical Engineering",
+          "semesters": [
+            3,
+            4
+          ],
+          "subjects": 24,
+          "modules": 60,
+          "topics": 180
+        },
+        {
+          "branch": "Aerospace Engineering",
+          "semesters": [
+            3,
+            4
+          ],
+          "subjects": 24,
+          "modules": 60,
+          "topics": 180
+        },
+        {
+          "branch": "Biotechnology",
+          "semesters": [
+            3,
+            4
+          ],
+          "subjects": 22,
+          "modules": 50,
+          "topics": 150
+        },
+        {
+          "branch": "Civil engineering",
+          "semesters": [
+            3,
+            4
+          ],
+          "subjects": 23,
+          "modules": 55,
+          "topics": 165
+        },
+        {
+          "branch": "Mining Engineering",
+          "semesters": [
+            3,
+            4
+          ],
+          "subjects": 23,
+          "modules": 55,
+          "topics": 164
+        },
+        {
+          "branch": "Civil & Infrastructure Engineering",
+          "semesters": [
+            3,
+            4
+          ],
+          "subjects": 23,
+          "modules": 54,
+          "topics": 162
+        },
+        {
+          "branch": "Computer Science & Engineering",
+          "semesters": [
+            3,
+            4
+          ],
+          "subjects": 17,
+          "modules": 50,
+          "topics": 150
+        },
+        {
+          "branch": "Computer Engineering",
+          "semesters": [
+            3,
+            4
+          ],
+          "subjects": 17,
+          "modules": 50,
+          "topics": 148
+        },
+        {
+          "branch": "Artificial Intelligence & Data Science",
+          "semesters": [
+            3,
+            4
+          ],
+          "subjects": 19,
+          "modules": 50,
+          "topics": 150
+        },
+        {
+          "branch": "Artificial Intelligence and Machine Learning",
+          "semesters": [
+            3,
+            4
+          ],
+          "subjects": 19,
+          "modules": 50,
+          "topics": 150
+        },
+        {
+          "branch": "Computer & Communication Engineering",
+          "semesters": [
+            3,
+            4
+          ],
+          "subjects": 17,
+          "modules": 50,
+          "topics": 148
+        },
+        {
+          "branch": "Computer Science & Business System",
+          "semesters": [
+            3,
+            4
+          ],
+          "subjects": 18,
+          "modules": 50,
+          "topics": 150
+        },
+        {
+          "branch": "Computer Science & Design",
+          "semesters": [
+            3,
+            4
+          ],
+          "subjects": 17,
+          "modules": 50,
+          "topics": 150
+        },
+        {
+          "branch": "Computer Science & Engineering (IoT)",
+          "semesters": [
+            3,
+            4
+          ],
+          "subjects": 17,
+          "modules": 50,
+          "topics": 150
+        },
+        {
+          "branch": "CSE (Artificial Intelligence & Machine Learning)",
+          "semesters": [
+            3,
+            4
+          ],
+          "subjects": 19,
+          "modules": 50,
+          "topics": 150
+        },
+        {
+          "branch": "CSE (Artificial Intelligence)",
+          "semesters": [
+            3,
+            4
+          ],
+          "subjects": 19,
+          "modules": 50,
+          "topics": 150
+        },
+        {
+          "branch": "CSE (Cyber Security)",
+          "semesters": [
+            3,
+            4
+          ],
+          "subjects": 17,
+          "modules": 50,
+          "topics": 150
+        },
+        {
+          "branch": "CSE (Data Science)",
+          "semesters": [
+            3,
+            4
+          ],
+          "subjects": 18,
+          "modules": 50,
+          "topics": 150
+        },
+        {
+          "branch": "CSE (IoT & Cyber Security including Block Chain Technology)",
+          "semesters": [
+            3,
+            4
+          ],
+          "subjects": 17,
+          "modules": 50,
+          "topics": 150
+        },
+        {
+          "branch": "Data Science",
+          "semesters": [
+            3,
+            4
+          ],
+          "subjects": 19,
+          "modules": 50,
+          "topics": 150
+        },
+        {
+          "branch": "Information Science & Engineering",
+          "semesters": [
+            3,
+            4
+          ],
+          "subjects": 17,
+          "modules": 50,
+          "topics": 150
+        },
+        {
+          "branch": "Computer Science",
+          "semesters": [
+            3,
+            4
+          ],
+          "subjects": 18,
+          "modules": 50,
+          "topics": 150
+        },
+        {
+          "branch": "Computer Science and Technology",
+          "semesters": [
+            3,
+            4
+          ],
+          "subjects": 17,
+          "modules": 50,
+          "topics": 150
+        },
+        {
+          "branch": "CSE (Artificial Intelligence & Data Science)",
+          "semesters": [
+            3,
+            4
+          ],
+          "subjects": 19,
+          "modules": 50,
+          "topics": 150
+        },
+        {
+          "branch": "Electrical & Electronics Engineering",
+          "semesters": [
+            3,
+            4
+          ],
+          "subjects": 23,
+          "modules": 55,
+          "topics": 165
+        },
+        {
+          "branch": "Electronics & Communication Engineering",
+          "semesters": [
+            3,
+            4
+          ],
+          "subjects": 25,
+          "modules": 65,
+          "topics": 184
+        },
+        {
+          "branch": "Electronics & Telecommunication Engineering",
+          "semesters": [
+            3,
+            4
+          ],
+          "subjects": 25,
+          "modules": 65,
+          "topics": 186
+        },
+        {
+          "branch": "Electronics Engineering (VLSI Design and Technology)",
+          "semesters": [
+            3,
+            4
+          ],
+          "subjects": 24,
+          "modules": 60,
+          "topics": 176
+        },
+        {
+          "branch": "Electronics & Communication( Advanced Communication Technology)",
+          "semesters": [
+            3,
+            4
+          ],
+          "subjects": 25,
+          "modules": 65,
+          "topics": 189
+        },
+        {
+          "branch": "Electronics & Computer Engineering",
+          "semesters": [
+            3,
+            4
+          ],
+          "subjects": 24,
+          "modules": 60,
+          "topics": 175
+        },
+        {
+          "branch": "Medical Electronics Engineering",
+          "semesters": [
+            3,
+            4
+          ],
+          "subjects": 25,
+          "modules": 65,
+          "topics": 185
+        },
+        {
+          "branch": "Electronics & Instrumentation Engineering",
+          "semesters": [
+            3,
+            4
+          ],
+          "subjects": 23,
+          "modules": 65,
+          "topics": 193
+        },
+        {
+          "branch": "Biomedical Engineering",
+          "semesters": [
+            3,
+            4
+          ],
+          "subjects": 16,
+          "modules": 55,
+          "topics": 165
+        },
+        {
+          "branch": "Marine Engineering",
+          "semesters": [
+            3,
+            4
+          ],
+          "subjects": 22,
+          "modules": 58,
+          "topics": 174
+        },
+        {
+          "branch": "Mechanical Engineering",
+          "semesters": [
+            3,
+            4
+          ],
+          "subjects": 22,
+          "modules": 58,
+          "topics": 174
+        },
+        {
+          "branch": "Mechanical & Smart Manufacturing",
+          "semesters": [
+            3,
+            4
+          ],
+          "subjects": 22,
+          "modules": 58,
+          "topics": 174
+        },
+        {
+          "branch": "Automobile Engineering",
+          "semesters": [
+            3,
+            4
+          ],
+          "subjects": 22,
+          "modules": 58,
+          "topics": 174
+        },
+        {
+          "branch": "Industrial IoT",
+          "semesters": [
+            3,
+            4
+          ],
+          "subjects": 22,
+          "modules": 55,
+          "topics": 161
+        },
+        {
+          "branch": "Agricultural Engineering",
+          "semesters": [
+            3,
+            4
+          ],
+          "subjects": 22,
+          "modules": 55,
+          "topics": 164
+        },
+        {
+          "branch": "Automation and Robotics",
+          "semesters": [
+            3,
+            4
+          ],
+          "subjects": 16,
+          "modules": 55,
+          "topics": 161
+        },
+        {
+          "branch": "Mechatronics",
+          "semesters": [
+            3,
+            4
+          ],
+          "subjects": 16,
+          "modules": 55,
+          "topics": 160
+        },
+        {
+          "branch": "Robotics & Automation",
+          "semesters": [
+            3,
+            4
+          ],
+          "subjects": 16,
+          "modules": 55,
+          "topics": 161
+        },
+        {
+          "branch": "Robotics and Artificial Intelligence",
+          "semesters": [
+            3,
+            4
+          ],
+          "subjects": 16,
+          "modules": 55,
+          "topics": 161
+        },
+        {
+          "branch": "Silk Technology",
+          "semesters": [
+            3,
+            4
+          ],
+          "subjects": 15,
+          "modules": 50,
+          "topics": 147
+        },
+        {
+          "branch": "Textile Technology",
+          "semesters": [
+            3,
+            4
+          ],
+          "subjects": 15,
+          "modules": 50,
+          "topics": 147
+        },
+        {
+          "branch": "Chemical Engineering",
+          "semesters": [
+            3,
+            4
+          ],
+          "subjects": 20,
+          "modules": 55,
+          "topics": 162
+        }
+      ]
+    }
+  },
+  "notes": [
+    "2022 Scheme covers 1st-2nd Sem First-Year Cycles and 3rd-7th/8th Sem branch syllabi published on vtu.ac.in (8th semester is predominantly Project Work/Internship/Technical Seminar in scheme PDFs).",
+    "2025 Scheme covers 1st-2nd Sem Physics/Chemistry Cycles and 3rd-4th Sem branch syllabi; 5th-8th Sem syllabi have not yet been published by VTU."
+  ],
+  "gaps": [
+    {
+      "scheme": "2022 Scheme",
+      "branch": "Cyber Security 4380-",
+      "reason": "No standalone syllabus PDF on vtu.ac.in (circular/equivalency only)"
+    },
+    {
+      "scheme": "2022 Scheme",
+      "branch": "Industrial Engineering & Management",
+      "reason": "No standalone syllabus PDF on vtu.ac.in (circular/equivalency only)"
+    },
+    {
+      "scheme": "2022 Scheme",
+      "branch": "Computer Science & Technology",
+      "reason": "PDFs parsed with 0 standard Course Code blocks (scanned/non-standard layout)"
+    },
+    {
+      "scheme": "2022 Scheme",
+      "branch": "Telecommunication Engineering",
+      "reason": "PDFs parsed with 0 standard Course Code blocks (scanned/non-standard layout)"
+    }
+  ]
+}

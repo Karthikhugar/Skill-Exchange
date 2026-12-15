@@ -24,6 +24,7 @@ export function CommandPalette({
   const router = useRouter();
   const [videos, setVideos] = React.useState<PaletteVideo[]>([]);
   const [topics, setTopics] = React.useState<Category[]>([]);
+  const [query, setQuery] = React.useState("");
   const [loaded, setLoaded] = React.useState(false);
 
   React.useEffect(() => {
@@ -50,17 +51,38 @@ export function CommandPalette({
         .eq("kind", "lesson")
         .order("created_at", { ascending: false })
         .limit(30),
-      supabase
-        .from("categories")
-        .select("id, parent_id, name, type, slug")
-        .eq("type", "topic")
-        .order("name"),
-    ]).then(([vidRes, catRes]) => {
+      fetch("/api/categories/children").then((r) => (r.ok ? r.json() : { items: [] })),
+    ]).then(([vidRes, rootJson]) => {
       if (vidRes.data) setVideos(vidRes.data);
-      if (catRes.data) setTopics(catRes.data as Category[]);
+      if (rootJson?.items) setTopics(rootJson.items as Category[]);
       setLoaded(true);
     });
   }, [open, loaded]);
+
+  React.useEffect(() => {
+    if (!open) return;
+    const q = query.trim();
+    if (q.length < 2) return;
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch(
+          `/api/categories/search?q=${encodeURIComponent(q)}&limit=15`
+        );
+        if (!res.ok) return;
+        const json = await res.json();
+        if (!cancelled && Array.isArray(json.items)) {
+          setTopics(json.items as Category[]);
+        }
+      } catch {
+        // ignore transient search errors
+      }
+    }, 200);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [open, query]);
 
   if (!open) return null;
 
@@ -86,7 +108,9 @@ export function CommandPalette({
             <Search className="h-4 w-4 text-muted-foreground shrink-0" />
             <Command.Input
               autoFocus
-              placeholder="Search videos, topics, or jump to a page..."
+              value={query}
+              onValueChange={setQuery}
+              placeholder="Search videos, VTU codes (BCS303), topics, or jump to a page..."
               className="h-13 w-full bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
             />
             <button

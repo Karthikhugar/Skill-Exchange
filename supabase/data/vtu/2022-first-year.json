@@ -1,0 +1,2083 @@
+[
+  {
+    "scheme": "2022 Scheme",
+    "branch": "First Year - Physics Cycle",
+    "semesters": [
+      {
+        "semester": 1,
+        "subjects": [
+          {
+            "code": "BBEE103",
+            "name": "Basic Electronics (For ECE and Allied Branches)",
+            "semester": 1,
+            "credits": 3,
+            "source_url": "https://vtu.ac.in/pdf/2022syll/BBEE103.pdf",
+            "modules": [
+              {
+                "number": 1,
+                "title": "Module 1: Semiconductor Diodes",
+                "topics": [
+                  "Semiconductor Diodes:Introduction",
+                  "PN Junction diode",
+                  "Characteristics and Parameters"
+                ]
+              },
+              {
+                "number": 2,
+                "title": "Module 2: Bipolar Junction Transistors",
+                "topics": [
+                  "Bipolar Junction Transistors",
+                  "IntroductionBJT Voltages & Currents",
+                  "BJT Amplification"
+                ]
+              },
+              {
+                "number": 3,
+                "title": "Module 3: Operational Amplifiers",
+                "topics": [
+                  "Operational Amplifiers",
+                  "Introduction,The Operational Amplifier",
+                  "Block Diagram Representation of Typical Op-Amp"
+                ]
+              },
+              {
+                "number": 4,
+                "title": "Module 4: 16-2-2022",
+                "topics": [
+                  "16-2-2022 Boolean Algebra and Logic Circuits:Binary numbers",
+                  "Number Base Conversion",
+                  "octal & Hexa Decimal Numbers"
+                ]
+              },
+              {
+                "number": 5,
+                "title": "Module 5: Introduction to Transducers",
+                "topics": [
+                  "Introduction to Transducers",
+                  "Resistive Transducers",
+                  "Inductive Transducers"
+                ]
+              }
+            ]
+          },
+          {
+            "code": "BCIVC103",
+            "name": "Engineering Mechanics",
+            "semester": 1,
+            "credits": 3,
+            "source_url": "https://vtu.ac.in/pdf/2022syll/BCIVC103.pdf",
+            "modules": [
+              {
+                "number": 1,
+                "title": "Module 1: (10)",
+                "topics": [
+                  "Resultant of coplanar force system",
+                  "Basic dimensions and units",
+                  "Idealisations"
+                ]
+              },
+              {
+                "number": 2,
+                "title": "Module 2: (10)",
+                "topics": [
+                  "Equilibrium of coplanar force system",
+                  "Equilibrium of coplanar concurrent force system",
+                  "Lami's theorem"
+                ]
+              },
+              {
+                "number": 3,
+                "title": "Module 3: (10)",
+                "topics": [
+                  "16-2-2023 2 Analysis of Trusses",
+                  "Classification of trusses",
+                  "Numerical examples"
+                ]
+              },
+              {
+                "number": 4,
+                "title": "Module 4: (10)",
+                "topics": [
+                  "Centroid of Plane areas",
+                  "Introduction,Locating the centroid of rectangle",
+                  "triangle"
+                ]
+              },
+              {
+                "number": 5,
+                "title": "Module 5: (10)",
+                "topics": [
+                  "Kinematics",
+                  "Linear motion",
+                  "Displacement"
+                ]
+              }
+            ]
+          },
+          {
+            "code": "BEEE103",
+            "name": "Elements of Electrical Engineering",
+            "semester": 1,
+            "credits": 3,
+            "source_url": "https://vtu.ac.in/pdf/2022syll/BEEE103.pdf",
+            "modules": [
+              {
+                "number": 1,
+                "title": "Module 1: DC circuits",
+                "topics": [
+                  "DC circuits:Ohm’s law and Kirchhoff’s laws",
+                  "analysis of series",
+                  "parallel and series-parallel circuits"
+                ]
+              },
+              {
+                "number": 2,
+                "title": "Module 2: Single-phase AC circuits",
+                "topics": [
+                  "Single-phase AC circuits",
+                  "Generation of sinusoidal voltage",
+                  "frequency of generated voltage"
+                ]
+              },
+              {
+                "number": 3,
+                "title": "Module 3: Three-phase AC circuits",
+                "topics": [
+                  "Three-phase AC circuits:Necessity and advantage of 3-phase system",
+                  "Generation of 3-phase power",
+                  "Definition of phase sequence"
+                ]
+              },
+              {
+                "number": 4,
+                "title": "Module 4: Measuring instruments",
+                "topics": [
+                  "Kelvin’s double bridge",
+                  "Megger",
+                  "Maxwel’s bridge for inductance"
+                ]
+              },
+              {
+                "number": 5,
+                "title": "Module 5: Electricity bill",
+                "topics": [
+                  "Electricity bill",
+                  "Power rating of household appliances including air conditioners",
+                  "laptops"
+                ]
+              }
+            ]
+          },
+          {
+            "code": "BEMEM103",
+            "name": "Elements of Mechanical Engineering",
+            "semester": 1,
+            "credits": 3,
+            "source_url": "https://vtu.ac.in/pdf/2022syll/BEMEM103.pdf",
+            "modules": [
+              {
+                "number": 1,
+                "title": "Module 1: Introduction to Mechanical Engineering (Overview only)",
+                "topics": [
+                  "Introduction to Mechanical Engineering (Overview only)",
+                  "Manufacturing",
+                  "Automotive"
+                ]
+              },
+              {
+                "number": 2,
+                "title": "Module 2: Machine Tool Operations",
+                "topics": [
+                  "Machine Tool Operations",
+                  "Lathe",
+                  "Principle of working of a center lathe"
+                ]
+              },
+              {
+                "number": 3,
+                "title": "Module 3: Introduction to IC Engines",
+                "topics": [
+                  "Introduction to IC Engines",
+                  "Components and working principles",
+                  "4-Stroke Petrol and Diesel engines"
+                ]
+              },
+              {
+                "number": 4,
+                "title": "Module 4: Mechanical Power Transmission",
+                "topics": [
+                  "Mechanical Power Transmission",
+                  "Gear Drives",
+                  "Types - spur"
+                ]
+              },
+              {
+                "number": 5,
+                "title": "Module 5: Insight into future mobility technology",
+                "topics": [
+                  "Insight into future mobility technology",
+                  "Electric and Hybrid Vehicles",
+                  "Components of Electric and Hybrid Vehicles"
+                ]
+              }
+            ]
+          },
+          {
+            "code": "BESCK104A",
+            "name": "Introduction to Civil Engineering",
+            "semester": 1,
+            "credits": 3,
+            "source_url": "https://vtu.ac.in/pdf/2022syll/BESCK104A.pdf",
+            "modules": [
+              {
+                "number": 1,
+                "title": "Module 1: (10)",
+                "topics": [
+                  "Surveying",
+                  "StructuralEngineering",
+                  "Geotechnical Engineering"
+                ]
+              },
+              {
+                "number": 2,
+                "title": "Module 2: (10)",
+                "topics": [
+                  "Smart city concept",
+                  "clean city concept",
+                  "16-2-2023 2 Safe city concept Environment"
+                ]
+              },
+              {
+                "number": 3,
+                "title": "Module 3: (10)",
+                "topics": [
+                  "Analysis of force systems",
+                  "Concept of idealization",
+                  "system of forces"
+                ]
+              },
+              {
+                "number": 4,
+                "title": "Module 4: (10)",
+                "topics": [
+                  "Centroid:Importance of centroid and centre of gravity",
+                  "methods of determining the centroid",
+                  "locating the centroid of plane laminae from first principles"
+                ]
+              },
+              {
+                "number": 5,
+                "title": "Module 5: (10)",
+                "topics": [
+                  "Moment of inertia:Importance of Moment of Inertia",
+                  "parallel axis theorem and perpendicular axis theorem",
+                  "section modulus"
+                ]
+              }
+            ]
+          },
+          {
+            "code": "BESCK104B",
+            "name": "Introduction to Electrical Engineering",
+            "semester": 1,
+            "credits": 3,
+            "source_url": "https://vtu.ac.in/pdf/2022syll/BESCK104B.pdf",
+            "modules": [
+              {
+                "number": 1,
+                "title": "Module 1: Introduction",
+                "topics": [
+                  "Introduction:Conventional and non-conventional energy resources",
+                  "Power Generation",
+                  "Hydel"
+                ]
+              },
+              {
+                "number": 2,
+                "title": "Module 2: ",
+                "topics": [
+                  "Fundamentals",
+                  "Equation of AC Voltage and current",
+                  "waveform"
+                ]
+              },
+              {
+                "number": 3,
+                "title": "Module 3: DC Machines",
+                "topics": [
+                  "DC Machines",
+                  "DC Generator",
+                  "Principle of operation"
+                ]
+              },
+              {
+                "number": 4,
+                "title": "Module 4: Transformers",
+                "topics": [
+                  "Transformers",
+                  "Necessity of transformer",
+                  "principle of operation"
+                ]
+              },
+              {
+                "number": 5,
+                "title": "Module 5: Domestic Wiring",
+                "topics": [
+                  "Domestic Wiring",
+                  "Requirements",
+                  "Types of wiring"
+                ]
+              }
+            ]
+          },
+          {
+            "code": "BESCK104C",
+            "name": "Introduction to Electronics & Communication",
+            "semester": 1,
+            "credits": 3,
+            "source_url": "https://vtu.ac.in/pdf/2022syll/BESCK104C.pdf",
+            "modules": [
+              {
+                "number": 1,
+                "title": "Module 1: ",
+                "topics": [
+                  "Power Supplies –Block diagram",
+                  "Half-wave rectifier",
+                  "Full-waverectifiers and filters"
+                ]
+              },
+              {
+                "number": 2,
+                "title": "Module 2: 16-2-2023",
+                "topics": [
+                  "16-2-2023 2 Oscillators – Barkhausen criterion",
+                  "sinusoidal and non-sinusoidal oscillators",
+                  "Ladder network oscillator"
+                ]
+              },
+              {
+                "number": 3,
+                "title": "Module 3: Boolean Algebra and Logic Circuits",
+                "topics": [
+                  "Boolean Algebra and Logic Circuits",
+                  "Binary numbers",
+                  "Number Base Conversion"
+                ]
+              },
+              {
+                "number": 4,
+                "title": "Module 4: ",
+                "topics": [
+                  "Embedded Systems – Definition",
+                  "Embedded systems vs general computing systems",
+                  "Classification of Embedded Systems"
+                ]
+              },
+              {
+                "number": 5,
+                "title": "Module 5: ",
+                "topics": [
+                  "Analog Communication Schemes – Modern communication system scheme",
+                  "Information source",
+                  "andinput transducer"
+                ]
+              }
+            ]
+          },
+          {
+            "code": "BESCK104D",
+            "name": "Introduction to Mechanical Engineering",
+            "semester": 1,
+            "credits": 3,
+            "source_url": "https://vtu.ac.in/pdf/2022syll/BESCK104D.pdf",
+            "modules": [
+              {
+                "number": 1,
+                "title": "Module 1: Introduction",
+                "topics": [
+                  "Manufacturing",
+                  "Automotive",
+                  "Aerospace"
+                ]
+              },
+              {
+                "number": 2,
+                "title": "Module 2: Machine Tool Operations",
+                "topics": [
+                  "Machine Tool Operations",
+                  "Working Principle of lathe",
+                  "Lathe operations"
+                ]
+              },
+              {
+                "number": 3,
+                "title": "Module 3: Introduction to IC Engines",
+                "topics": [
+                  "Introduction to IC Engines",
+                  "Components and Working Principles",
+                  "4-Strokes Petrol and Diesel Engines"
+                ]
+              },
+              {
+                "number": 4,
+                "title": "Module 4: Engineering Materials",
+                "topics": [
+                  "Engineering Materials",
+                  "Types and applications of Ferrous & Nonferrous Metals",
+                  "silica"
+                ]
+              },
+              {
+                "number": 5,
+                "title": "Module 5: 16-2-2023",
+                "topics": [
+                  "16-2-2023 2 Introduction to Mechatronics and Robotics",
+                  "open-loop and closed-loop mechatronic systems",
+                  "Classification based on robotics configuration"
+                ]
+              }
+            ]
+          },
+          {
+            "code": "BESCK104E",
+            "name": "Introduction to C Programming",
+            "semester": 1,
+            "credits": 3,
+            "source_url": "https://vtu.ac.in/pdf/2022syll/BESCK104E.pdf",
+            "modules": [
+              {
+                "number": 1,
+                "title": "Module 1: of Pedagogy)",
+                "topics": [
+                  "Introduction to C",
+                  "Introduction to computers",
+                  "input and output devices"
+                ]
+              },
+              {
+                "number": 2,
+                "title": "Module 2: of Pedagogy)",
+                "topics": [
+                  "Operators in C, Type conversion and typecasting",
+                  "Decision control and Looping statements",
+                  "Introduction to decision control"
+                ]
+              },
+              {
+                "number": 3,
+                "title": "Module 3: of Pedagogy)",
+                "topics": [
+                  "Functions",
+                  "Introduction using functions",
+                  "Function definition"
+                ]
+              },
+              {
+                "number": 4,
+                "title": "Module 4: of Pedagogy)",
+                "topics": [
+                  "Two dimensional arrays",
+                  "operations on two-dimensional arrays",
+                  "two-dimensional arrays to functions"
+                ]
+              },
+              {
+                "number": 5,
+                "title": "Module 5: of Pedagogy)",
+                "topics": [
+                  "Strings",
+                  "String taxonomy",
+                  "operations on strings"
+                ]
+              }
+            ]
+          },
+          {
+            "code": "BETC105D",
+            "name": "Introduction to Sustainable Engineering",
+            "semester": 1,
+            "credits": 3,
+            "source_url": "https://vtu.ac.in/pdf/2022syll/BETCK105D.pdf",
+            "modules": [
+              {
+                "number": 1,
+                "title": "Module 1: Sustainable Development and Role of Engineers",
+                "topics": [
+                  "Sustainable Development and Role of Engineers",
+                  "Why and What is Sustainable Development",
+                  "The Sdfs"
+                ]
+              },
+              {
+                "number": 2,
+                "title": "Module 2: Sustainable Engineering and Concepts, Principles and Frame Work",
+                "topics": [
+                  "Sustainable Engineering and Concepts",
+                  "Principles and Frame Work",
+                  "Green Economy and Low Carbon Economy"
+                ]
+              },
+              {
+                "number": 3,
+                "title": "Module 3: Fundamentals of Life Cycle Assessment",
+                "topics": [
+                  "Fundamentals of Life Cycle Assessment Why and What is LCA",
+                  "LCA Goal and Scope",
+                  "Life cycle inventory"
+                ]
+              },
+              {
+                "number": 4,
+                "title": "Module 4: ",
+                "topics": [
+                  "Environmental Life Cycle Costing",
+                  "Social Life Cycle Assessment",
+                  "and Life Cycle Sustainability Assessment"
+                ]
+              },
+              {
+                "number": 5,
+                "title": "Module 5: Integrating Sustainability in Engineering Design",
+                "topics": [
+                  "Integrating Sustainability in Engineering Design",
+                  "Problems Solving in Engineering",
+                  "conventional to Sustainable Engineering Design Process"
+                ]
+              }
+            ]
+          },
+          {
+            "code": "BETCK105A",
+            "name": "Smart Materials and systems",
+            "semester": 1,
+            "credits": 3,
+            "source_url": "https://vtu.ac.in/pdf/2022syll/BETCK105A.pdf",
+            "modules": [
+              {
+                "number": 1,
+                "title": "Module 1: (08)",
+                "topics": [
+                  "Emerging Materials Honey comb structure (Carbon composites)",
+                  "Nano-materials",
+                  "engineered polymers"
+                ]
+              },
+              {
+                "number": 2,
+                "title": "Module 2: (08)",
+                "topics": [
+                  "Prefabricated/ Manufactured building components Definition",
+                  "types of prefabricated/ manufactured building components and infrastructure",
+                  "modular coordination"
+                ]
+              },
+              {
+                "number": 3,
+                "title": "Module 3: (08)",
+                "topics": [
+                  "Smart Materials Definition",
+                  "Principles of Piezo-electricity",
+                  "materials (Polymers and Ceramics)"
+                ]
+              },
+              {
+                "number": 4,
+                "title": "Module 4: (08)",
+                "topics": [
+                  "BIM and Ibms BIM",
+                  "Definition",
+                  "Necessity"
+                ]
+              },
+              {
+                "number": 5,
+                "title": "Module 5: (08)",
+                "topics": [
+                  "3-D Printing Importance",
+                  "Historic development",
+                  "advantages"
+                ]
+              }
+            ]
+          },
+          {
+            "code": "BETCK105B",
+            "name": "Green Buildings",
+            "semester": 1,
+            "credits": 3,
+            "source_url": "https://vtu.ac.in/pdf/2022syll/BETCK105B.pdf",
+            "modules": [
+              {
+                "number": 1,
+                "title": "Module 1: (08)",
+                "topics": []
+              },
+              {
+                "number": 2,
+                "title": "Module 2: (08)",
+                "topics": []
+              },
+              {
+                "number": 3,
+                "title": "Module 3: (08)",
+                "topics": []
+              },
+              {
+                "number": 4,
+                "title": "Module 4: (08)",
+                "topics": []
+              },
+              {
+                "number": 5,
+                "title": "Module 5: (08)",
+                "topics": [
+                  "Low Energy Cooling",
+                  "Case studies of Solar Passive Cooled and Heated Buildings",
+                  "Green Composites for Buildings Concepts of Green Composites"
+                ]
+              }
+            ]
+          },
+          {
+            "code": "BETCK105C",
+            "name": "Introduction to Nano Technology",
+            "semester": 1,
+            "credits": 3,
+            "source_url": "https://vtu.ac.in/pdf/2022syll/BETCK105C.pdf",
+            "modules": [
+              {
+                "number": 1,
+                "title": "Module 1: of pedagogy)",
+                "topics": [
+                  "Introduction to Nanomaterials Nanotechnology",
+                  "Frontier of future-an overview",
+                  "Length Scales"
+                ]
+              },
+              {
+                "number": 2,
+                "title": "Module 2: of pedagogy)",
+                "topics": [
+                  "Scanning Electron Microscope",
+                  "Scanning Probes- Scanning Tunneling microscope",
+                  "Atomic Force Microscope –different imaging modes"
+                ]
+              },
+              {
+                "number": 3,
+                "title": "Module 3: of pedagogy)",
+                "topics": [
+                  "Carbon Based Materials Introduction",
+                  "Synthesis",
+                  "Properties (electrical"
+                ]
+              },
+              {
+                "number": 4,
+                "title": "Module 4: of pedagogy)",
+                "topics": [
+                  "Nanotechnology in Energy storage and conversion Solar cells",
+                  "First generation",
+                  "Second generation and third generation solar cells"
+                ]
+              },
+              {
+                "number": 5,
+                "title": "Module 5: of pedagogy)",
+                "topics": [
+                  "Significant Impact of Nanotechnology and Nanomaterial",
+                  "Medicine and Healthcare Applications",
+                  "Biological and Biochemical Applications (Nano biotechnology)"
+                ]
+              }
+            ]
+          },
+          {
+            "code": "BETCK105E",
+            "name": "Renewable Energy Sources",
+            "semester": 1,
+            "credits": 3,
+            "source_url": "https://vtu.ac.in/pdf/2022syll/BETCK105E.pdf",
+            "modules": [
+              {
+                "number": 1,
+                "title": "Module 1: Introduction",
+                "topics": [
+                  "Introduction: Principles of renewable energy",
+                  "energy and sustainable development",
+                  "fundamentals and social implications"
+                ]
+              },
+              {
+                "number": 2,
+                "title": "Module 2: Solar Energy",
+                "topics": [
+                  "Solar Energy:Fundamentals",
+                  "Solar Radiation",
+                  "Estimation of solar radiation on horizontal and inclined surfaces"
+                ]
+              },
+              {
+                "number": 3,
+                "title": "Module 3: Wind Energy",
+                "topics": [
+                  "Wind Energy",
+                  "Properties of wind",
+                  "availability of wind energy in India"
+                ]
+              },
+              {
+                "number": 4,
+                "title": "Module 4: Tidal Power",
+                "topics": [
+                  "Tidal Power: Tides and waves as energy suppliers and their mechanics",
+                  "fundamental characteristics of tidal power",
+                  "harnessing tidal energy"
+                ]
+              },
+              {
+                "number": 5,
+                "title": "Module 5: Green Energy",
+                "topics": [
+                  "Green Energy",
+                  "Fuel cells",
+                  "Classification of fuel cells – H 2"
+                ]
+              }
+            ]
+          },
+          {
+            "code": "BETCK105F",
+            "name": "Waste Management",
+            "semester": 1,
+            "credits": 3,
+            "source_url": "https://vtu.ac.in/pdf/2022syll/BETCK105F.pdf",
+            "modules": [
+              {
+                "number": 1,
+                "title": "Module 1: (08)",
+                "topics": []
+              },
+              {
+                "number": 2,
+                "title": "Module 2: (08)",
+                "topics": [
+                  "Waste Generation Aspects",
+                  "Waste stream assessment (WSA)",
+                  "waste generation and composition"
+                ]
+              },
+              {
+                "number": 3,
+                "title": "Module 3: (08)",
+                "topics": [
+                  "Collection",
+                  "Storage",
+                  "Transport and Disposal of Wastes"
+                ]
+              },
+              {
+                "number": 4,
+                "title": "Module 4: (08)",
+                "topics": [
+                  "Waste Processing Techniques & Source Reduction",
+                  "Product Recovery & Recycling",
+                  "Purpose of processing"
+                ]
+              },
+              {
+                "number": 5,
+                "title": "Module 5: (08)",
+                "topics": [
+                  "Hazardous Waste Management and Treatment",
+                  "Identification and classification of hazardous waste",
+                  "hazardous waste treatment"
+                ]
+              }
+            ]
+          },
+          {
+            "code": "BETCK105G",
+            "name": "Emerging Applications of Biosensors",
+            "semester": 1,
+            "credits": 3,
+            "source_url": "https://vtu.ac.in/pdf/2022syll/BETCK105G.pdf",
+            "modules": [
+              {
+                "number": 1,
+                "title": "Module 1: (8)",
+                "topics": [
+                  "INTRODUCTION TO BIOSENSORS Introduction to biosensor",
+                  "General components of biosensor",
+                  "Biomolecules in biosensors such as enzyme"
+                ]
+              },
+              {
+                "number": 2,
+                "title": "Module 2: (8)",
+                "topics": [
+                  "BASIC DESIGN AND TRANSDUCER Design Considerations",
+                  "calibration",
+                  "dynamic Range"
+                ]
+              },
+              {
+                "number": 3,
+                "title": "Module 3: (8)",
+                "topics": [
+                  "Microfabricated biosensors and point- of-care diagnosticssystems",
+                  "Noninvasive biosensors in clinical analysis",
+                  "Surface plasmon resonance and evanescent wave biosensors"
+                ]
+              },
+              {
+                "number": 4,
+                "title": "Module 4: (8)",
+                "topics": [
+                  "allergic components",
+                  "pathogens",
+                  "pesticide residues"
+                ]
+              },
+              {
+                "number": 5,
+                "title": "Module 5: (8)",
+                "topics": [
+                  "APPLICATIONS OF NANOMATERIALS IN BIOSENSORS Nano Materials in biosensors",
+                  "Carbon based Nano Material",
+                  "Metal oxide and nano particle"
+                ]
+              }
+            ]
+          },
+          {
+            "code": "BETCK105H",
+            "name": "Introduction to Internet of Things (IOT)",
+            "semester": 1,
+            "credits": 3,
+            "source_url": "https://vtu.ac.in/pdf/2022syll/BETCK105H.pdf",
+            "modules": [
+              {
+                "number": 1,
+                "title": "Module 1: of pedagogy)",
+                "topics": [
+                  "Basics of Networking",
+                  "Network Types",
+                  "Layered network models Emergence of IoT"
+                ]
+              },
+              {
+                "number": 2,
+                "title": "Module 2: of pedagogy)",
+                "topics": [
+                  "IoT Sensing and Actuation",
+                  "Sensors",
+                  "Sensor Characteristics"
+                ]
+              },
+              {
+                "number": 3,
+                "title": "Module 3: of pedagogy)",
+                "topics": [
+                  "16-2-2023 2",
+                  "IoT Processing Topologies and Types",
+                  "Data Format"
+                ]
+              },
+              {
+                "number": 4,
+                "title": "Module 4: ( 8 ours of pedagogy)",
+                "topics": [
+                  "ASSOCIATED IOT TECHNOLOGIES Cloud Computing",
+                  "Virtualization",
+                  "Cloud Models"
+                ]
+              },
+              {
+                "number": 5,
+                "title": "Module 5: of pedagogy)",
+                "topics": [
+                  "Case Studies IoT Analytics – Introduction"
+                ]
+              }
+            ]
+          },
+          {
+            "code": "BETCK105I",
+            "name": "Introduction to Cyber Security",
+            "semester": 1,
+            "credits": 3,
+            "source_url": "https://vtu.ac.in/pdf/2022syll/BETCK105l.pdf",
+            "modules": [
+              {
+                "number": 1,
+                "title": "Module 1: of pedagogy)",
+                "topics": [
+                  "Introduction to Cybercrime",
+                  "Cybercrime",
+                  "Definition and Origins of the Word"
+                ]
+              },
+              {
+                "number": 2,
+                "title": "Module 2: of pedagogy)",
+                "topics": [
+                  "Cyber Offenses",
+                  "How Criminals Plan Them:Introduction",
+                  "How criminals plan the attacks"
+                ]
+              },
+              {
+                "number": 3,
+                "title": "Module 3: of pedagogy)",
+                "topics": [
+                  "16-2-2023 2 Tools and Methods used in Cybercrime",
+                  "Proxy Servers",
+                  "Anonymizers"
+                ]
+              },
+              {
+                "number": 4,
+                "title": "Module 4: ( 8 ours of pedagogy)",
+                "topics": [
+                  "Phishing and Identity Theft",
+                  "methods of phishing",
+                  "phishing,phising techniques"
+                ]
+              },
+              {
+                "number": 5,
+                "title": "Module 5: of pedagogy)",
+                "topics": [
+                  "Understnading Computer Forensics",
+                  "Introdcution",
+                  "Historical Background of Cyberforensics"
+                ]
+              }
+            ]
+          },
+          {
+            "code": "BIDTK158",
+            "name": "Innovation and Design Thinking",
+            "semester": 1,
+            "credits": 1,
+            "source_url": "https://vtu.ac.in/pdf/2022syll/BIDTK108.pdf",
+            "modules": [
+              {
+                "number": 1,
+                "title": "Module 1: Process of Design",
+                "topics": []
+              },
+              {
+                "number": 2,
+                "title": "Module 2: Tools for Design Thinking",
+                "topics": []
+              },
+              {
+                "number": 3,
+                "title": "Module 3: Design Thinking in IT",
+                "topics": []
+              },
+              {
+                "number": 4,
+                "title": "Module 4: DT For strategic innovations",
+                "topics": [
+                  "Strategy and Organization – Business Model design"
+                ]
+              },
+              {
+                "number": 5,
+                "title": "Module 5: Design thinking workshop",
+                "topics": [
+                  "Design Thinking Work shop Empathize",
+                  "Design",
+                  "Ideate"
+                ]
+              }
+            ]
+          },
+          {
+            "code": "BMATC101",
+            "name": "Mathematics-I for Civil Engineering stream",
+            "semester": 1,
+            "credits": 4,
+            "source_url": "https://vtu.ac.in/pdf/2022syll/BMATC101.pdf",
+            "modules": [
+              {
+                "number": 1,
+                "title": "Module 1: Calculus",
+                "topics": [
+                  "Polar coordinates",
+                  "Polar curves",
+                  "angle between the radius vector and the tangent"
+                ]
+              },
+              {
+                "number": 2,
+                "title": "Module 2: Series Expansion and Multivariable Calculus",
+                "topics": [
+                  "Indeterminate forms - L’Hospital’s rule, problems",
+                  "Partial differentiation",
+                  "total derivative - differentiation of composite functions"
+                ]
+              },
+              {
+                "number": 3,
+                "title": "Module 3: Ordinary Differential Equations (ODEs) of First Order",
+                "topics": [
+                  "Linear and Bernoulli’s differential equations",
+                  "Orthogonal trajectories and Newton’s law of cooling",
+                  "Nonlinear differential equations"
+                ]
+              },
+              {
+                "number": 4,
+                "title": "Module 4: Ordinary Differential Equations of Higher Order",
+                "topics": [
+                  "method of variation of parameters",
+                  "Cauchy’s and Legendre’s homogeneous differential equations -Problems."
+                ]
+              },
+              {
+                "number": 5,
+                "title": "Module 5: Linear Algebra",
+                "topics": [
+                  "Introduction of linear algebra related to Civil engineering applications",
+                  "Elementary row transformationofa matrix, Rank of a matrix",
+                  "Gauss-Jordan method and approximate solution by Gauss-Seidel method"
+                ]
+              }
+            ]
+          },
+          {
+            "code": "BMATE101",
+            "name": "Mathematics-I for Electrical & Electronics Engineering Stream",
+            "semester": 1,
+            "credits": 4,
+            "source_url": "https://vtu.ac.in/pdf/2022syll/BMATE101.pdf",
+            "modules": [
+              {
+                "number": 1,
+                "title": "Module 1: Calculus",
+                "topics": [
+                  "Polar curves",
+                  "angle between the radius vector and the tangent",
+                  "angle between two curves"
+                ]
+              },
+              {
+                "number": 2,
+                "title": "Module 2: Series Expansion and Multivariable Calculus",
+                "topics": [
+                  "Indeterminate forms - L’Hospital’s rule - Problems",
+                  "Partial differentiation",
+                  "total derivative - differentiation of composite functions"
+                ]
+              },
+              {
+                "number": 3,
+                "title": "Module 3: Ordinary Differential Equations (ODEs) of First Order",
+                "topics": [
+                  "Linear and Bernoulli’s differential equations",
+                  "Orthogonal trajectories, L-R and C-R circuits",
+                  "Non-linear differential equations"
+                ]
+              },
+              {
+                "number": 4,
+                "title": "Module 4: Integral Calculus",
+                "topics": [
+                  "Introduction to Integral Calculus in EC & EE Engineering applications",
+                  "Multiple Integrals",
+                  "Evaluation of double and triple integrals"
+                ]
+              },
+              {
+                "number": 5,
+                "title": "Module 5: Linear Algebra",
+                "topics": [
+                  "Introduction of linear algebra related to EC & EE engineering applications",
+                  "Elementary row transformationofa matrix, Rank of a matrix",
+                  "Gauss-Jordan method and approximate solution by Gauss-Seidel method"
+                ]
+              }
+            ]
+          },
+          {
+            "code": "BMATM101",
+            "name": "Mathematics-I for Mechanical Engineering stream",
+            "semester": 1,
+            "credits": 4,
+            "source_url": "https://vtu.ac.in/pdf/2022syll/BMATM101.pdf",
+            "modules": [
+              {
+                "number": 1,
+                "title": "Module 1: Calculus",
+                "topics": [
+                  "Polar coordinates",
+                  "Polar curves",
+                  "angle between the radius vector and the tangent"
+                ]
+              },
+              {
+                "number": 2,
+                "title": "Module 2: Series Expansion and Multivariable Calculus",
+                "topics": [
+                  "Indeterminate forms - L’Hospital’s rule, Problems",
+                  "Partial differentiation",
+                  "total derivative - differentiation of composite functions"
+                ]
+              },
+              {
+                "number": 3,
+                "title": "Module 3: Ordinary Differential Equations (ODEs) of First Order",
+                "topics": [
+                  "Linear and Bernoulli’s differential equations",
+                  "Orthogonal trajectories, Newton’s law of cooling",
+                  "Nonlinear differential equations"
+                ]
+              },
+              {
+                "number": 4,
+                "title": "Module 4: Ordinary Differential Equations of Higher Order",
+                "topics": [
+                  "method of variation of parameters",
+                  "Cauchy’s and Legendre homogeneous differential equations - Problems."
+                ]
+              },
+              {
+                "number": 5,
+                "title": "Module 5: Linear Algebra",
+                "topics": [
+                  "Elementary row transformationofa matrix, Rank of a matrix",
+                  "Gauss-Jordan method and approximate solution by Gauss-Seidel method",
+                  "Eigenvalues and Eigenvectors"
+                ]
+              }
+            ]
+          },
+          {
+            "code": "BMATS101",
+            "name": "Mathematics-I for Computer Science and Engineering stream",
+            "semester": 1,
+            "credits": 4,
+            "source_url": "https://vtu.ac.in/pdf/2022syll/BMATS101.pdf",
+            "modules": [
+              {
+                "number": 1,
+                "title": "Module 1: Calculus",
+                "topics": [
+                  "Polar coordinates",
+                  "Polar curves",
+                  "angle between the radius vector and the tangent"
+                ]
+              },
+              {
+                "number": 2,
+                "title": "Module 2: Series Expansion and Multivariable Calculus",
+                "topics": [
+                  "Indeterminate forms - L’Hospital’s rule-Problems",
+                  "Partial differentiation",
+                  "total derivative - differentiation of composite functions"
+                ]
+              },
+              {
+                "number": 3,
+                "title": "Module 3: Ordinary Differential Equations (ODEs) of First Order",
+                "topics": [
+                  "Linear and Bernoulli’s differential equations",
+                  "Orthogonal trajectories, L-R & C-R circuits",
+                  "Non-linear differential equations"
+                ]
+              },
+              {
+                "number": 4,
+                "title": "Module 4: Modular Arithmetic",
+                "topics": [
+                  "Introduction to Congruences",
+                  "Linear Congruences",
+                  "The Remainder theorem"
+                ]
+              },
+              {
+                "number": 5,
+                "title": "Module 5: Linear Algebra",
+                "topics": [
+                  "Introduction of linear algebra related to Computer Science &Engineering",
+                  "Elementary row transformationofa matrix, Rank of a matrix",
+                  "Gauss-Jordan method and approximate solution by Gauss-Seidel method"
+                ]
+              }
+            ]
+          },
+          {
+            "code": "BPHYC102",
+            "name": "Applied Physics for CV Stream",
+            "semester": 1,
+            "credits": 4,
+            "source_url": "https://vtu.ac.in/pdf/2022syll/BPHYC102.pdf",
+            "modules": [
+              {
+                "number": 1,
+                "title": "Module 1: ",
+                "topics": []
+              },
+              {
+                "number": 2,
+                "title": "Module 2: Elasticity",
+                "topics": [
+                  "Elasticity Stress-Strain Curve, Stress hardening and softening",
+                  "Elastic Moduli",
+                  "Poisson’s ratio"
+                ]
+              },
+              {
+                "number": 3,
+                "title": "Module 3: Acoustics,RadiometryandPhotometry",
+                "topics": [
+                  "Acoustics,RadiometryandPhotometry",
+                  "Acoustics",
+                  "Introduction to Acoustics"
+                ]
+              },
+              {
+                "number": 4,
+                "title": "Module 4: Photonics",
+                "topics": [
+                  "Photonics",
+                  "LASER Properties of a LASER Beam",
+                  "Interaction of Radiation with Matter"
+                ]
+              },
+              {
+                "number": 5,
+                "title": "Module 5: NaturalhazardsandSafety",
+                "topics": [
+                  "NaturalhazardsandSafety Introduction",
+                  "Earthquake",
+                  "(general characteristics"
+                ]
+              }
+            ]
+          },
+          {
+            "code": "BPHYE102",
+            "name": "Applied Physics for EEE Stream",
+            "semester": 1,
+            "credits": 4,
+            "source_url": "https://vtu.ac.in/pdf/2022syll/BPHYE102.pdf",
+            "modules": [
+              {
+                "number": 1,
+                "title": "Module 1: Quantum Mechanics",
+                "topics": [
+                  "Quantum Mechanics",
+                  "de Broglie Hypothesis and Matter Waves",
+                  "de Broglie wavelength and derivation of expression by analogy"
+                ]
+              },
+              {
+                "number": 2,
+                "title": "Module 2: Electrical Properties of Solids",
+                "topics": [
+                  "Electrical Properties of Solids",
+                  "Conductors",
+                  "Quantum Free Electron Theory of Metals"
+                ]
+              },
+              {
+                "number": 3,
+                "title": "Module 3: Lasers and Optical Fibers",
+                "topics": [
+                  "Lasers and Optical Fibers",
+                  "Lasers",
+                  "Characteristics of LASER"
+                ]
+              },
+              {
+                "number": 4,
+                "title": "Module 4: Maxwell’s Equations and EM waves",
+                "topics": [
+                  "Maxwell’s Equations and EM waves",
+                  "Maxwell’s Equations",
+                  "Fundamentals of Vector Calculus"
+                ]
+              },
+              {
+                "number": 5,
+                "title": "Module 5: Semiconductors and Devices",
+                "topics": [
+                  "Semiconductors and Devices",
+                  "Fermi level in Intrinsic & Extrinsic Semiconductor",
+                  "Law of mass action"
+                ]
+              }
+            ]
+          },
+          {
+            "code": "BPHYM102",
+            "name": "Applied Physics for ME Stream",
+            "semester": 1,
+            "credits": 4,
+            "source_url": "https://vtu.ac.in/pdf/2022syll/BPHYM102.pdf",
+            "modules": [
+              {
+                "number": 1,
+                "title": "Module 1: ",
+                "topics": []
+              },
+              {
+                "number": 2,
+                "title": "Module 2: Elasticity",
+                "topics": [
+                  "Elasticity Stress-Strain Curve, Stress hardening and softening",
+                  "Elastic Moduli",
+                  "Poisson’s ratio"
+                ]
+              },
+              {
+                "number": 3,
+                "title": "Module 3: Thermoelectric materials and devices",
+                "topics": [
+                  "Thermoelectric materials and devices",
+                  "Thermo emf and thermo current",
+                  "Peltier effect"
+                ]
+              },
+              {
+                "number": 4,
+                "title": "Module 4: Cryogenics",
+                "topics": [
+                  "Cryogenics",
+                  "Porous plug experiment with theory",
+                  "Thermodynamical analysis of Joule Thomson effect"
+                ]
+              },
+              {
+                "number": 5,
+                "title": "Module 5: Material Characterization and Instrumentation Techniques",
+                "topics": [
+                  "Material Characterization and Instrumentation Techniques",
+                  "Introduction to nano materials",
+                  "Nanomaterial and nanocomposites"
+                ]
+              }
+            ]
+          },
+          {
+            "code": "BPHYS102",
+            "name": "Applied Physics for CSE Stream",
+            "semester": 1,
+            "credits": 4,
+            "source_url": "https://vtu.ac.in/pdf/2022syll/BPHYS102.pdf",
+            "modules": [
+              {
+                "number": 1,
+                "title": "Module 1: Laser and Optical Fibers",
+                "topics": [
+                  "Laser and Optical Fibers",
+                  "Laser",
+                  "Characteristic properties of a LASER beam"
+                ]
+              },
+              {
+                "number": 2,
+                "title": "Module 2: Quantum Mechanics",
+                "topics": [
+                  "Quantum Mechanics",
+                  "de Broglie Hypothesis and Matter Waves",
+                  "de Broglie wavelength and derivation of expression by analogy"
+                ]
+              },
+              {
+                "number": 3,
+                "title": "Module 3: Quantum Computing",
+                "topics": [
+                  "Quantum Computing",
+                  "Principles of Quantum Information & Quantum Computing",
+                  "Introduction to Quantum Computing"
+                ]
+              },
+              {
+                "number": 4,
+                "title": "Module 4: Electrical Properties of Materials and Applications",
+                "topics": [
+                  "Concept of Phonon",
+                  "Matheissen’s rule",
+                  "Failures of Classical Free Electron Theory"
+                ]
+              },
+              {
+                "number": 5,
+                "title": "Module 5: Applications of Physics in computing",
+                "topics": [
+                  "Applications of Physics in computing",
+                  "Physics of Animation",
+                  "Taxonomy of physics based animation methods"
+                ]
+              }
+            ]
+          },
+          {
+            "code": "BPLCK105A",
+            "name": "Introduction to Web Programming",
+            "semester": 1,
+            "credits": 3,
+            "source_url": "https://vtu.ac.in/pdf/2022syll/BPLCK105A.pdf",
+            "modules": [
+              {
+                "number": 1,
+                "title": "Module 1: ",
+                "topics": []
+              },
+              {
+                "number": 2,
+                "title": "Module 2: ",
+                "topics": []
+              },
+              {
+                "number": 3,
+                "title": "Module 3: ",
+                "topics": []
+              },
+              {
+                "number": 4,
+                "title": "Module 4: ",
+                "topics": []
+              },
+              {
+                "number": 5,
+                "title": "Module 5: ",
+                "topics": []
+              }
+            ]
+          },
+          {
+            "code": "BPLCK105B",
+            "name": "Introduction to Python Programming",
+            "semester": 1,
+            "credits": 3,
+            "source_url": "https://vtu.ac.in/pdf/2022syll/BPLCK105B.pdf",
+            "modules": [
+              {
+                "number": 1,
+                "title": "Module 1: Python Basics",
+                "topics": [
+                  "Python Basics",
+                  "Entering Expressions into the Interactive Shell",
+                  "The Integer"
+                ]
+              },
+              {
+                "number": 2,
+                "title": "Module 2: Lists",
+                "topics": [
+                  "Lists",
+                  "The List Data Type",
+                  "Working with Lists"
+                ]
+              },
+              {
+                "number": 3,
+                "title": "Module 3: 16-2-2023",
+                "topics": [
+                  "16-2-2023 2 Manipulating Strings",
+                  "Working with Strings",
+                  "Useful String Methods"
+                ]
+              },
+              {
+                "number": 4,
+                "title": "Module 4: Organizing Files",
+                "topics": [
+                  "Organizing Files",
+                  "The shutil Module",
+                  "Walking a Directory Tree"
+                ]
+              },
+              {
+                "number": 5,
+                "title": "Module 5: Classes and objects",
+                "topics": [
+                  "Classes and objects",
+                  "Programmer-defined types",
+                  "Attributes"
+                ]
+              }
+            ]
+          },
+          {
+            "code": "BPLCK105C",
+            "name": "Basics of Java Programming",
+            "semester": 1,
+            "credits": 3,
+            "source_url": "https://vtu.ac.in/pdf/2022syll/BPLCK105C.pdf",
+            "modules": [
+              {
+                "number": 1,
+                "title": "Module 1: An Overview of Java",
+                "topics": [
+                  "An Overview of Java",
+                  "Object-Oriented Programming",
+                  "A First Simple Program"
+                ]
+              },
+              {
+                "number": 2,
+                "title": "Module 2: Operators",
+                "topics": [
+                  "Operators",
+                  "Arithmetic Operators",
+                  "The Bitwise Operators"
+                ]
+              },
+              {
+                "number": 3,
+                "title": "Module 3: Introducing Classes",
+                "topics": [
+                  "Introducing Classes",
+                  "Class Fundamentals",
+                  "Declaring Objects"
+                ]
+              },
+              {
+                "number": 4,
+                "title": "Module 4: Inheritance",
+                "topics": [
+                  "Inheritance",
+                  "Using super",
+                  "Creating a Multilevel Hierarchy"
+                ]
+              },
+              {
+                "number": 5,
+                "title": "Module 5: 16-2-2023",
+                "topics": [
+                  "16-2-2023 2 Packages and Interfaces",
+                  "Packages",
+                  "Access Protection"
+                ]
+              }
+            ]
+          },
+          {
+            "code": "BPLCK105D",
+            "name": "Introduction to C++ Programming",
+            "semester": 1,
+            "credits": 3,
+            "source_url": "https://vtu.ac.in/pdf/2022syll/BPLCK105D.pdf",
+            "modules": [
+              {
+                "number": 1,
+                "title": "Module 1: Introduction to Object Oriented Programming",
+                "topics": [
+                  "Introduction to Object Oriented Programming",
+                  "Computer programming background- C++ overview",
+                  "First C++ Program -Basic C++ syntax"
+                ]
+              },
+              {
+                "number": 2,
+                "title": "Module 2: Functions in C++",
+                "topics": [
+                  "Functions in C++"
+                ]
+              },
+              {
+                "number": 3,
+                "title": "Module 3: Inheritance & Polymorphism",
+                "topics": [
+                  "Inheritance & Polymorphism",
+                  "Derived class Constructors",
+                  "destructors-Types of Inheritance- Defining Derived classes"
+                ]
+              },
+              {
+                "number": 4,
+                "title": "Module 4: I/O Streams",
+                "topics": [
+                  "I/O Streams"
+                ]
+              },
+              {
+                "number": 5,
+                "title": "Module 5: Exception Handling",
+                "topics": [
+                  "Exception Handling"
+                ]
+              }
+            ]
+          },
+          {
+            "code": "BPOPS103",
+            "name": "Principles of Programming using C",
+            "semester": 1,
+            "credits": 3,
+            "source_url": "https://vtu.ac.in/pdf/2022syll/BPOPS103.pdf",
+            "modules": [
+              {
+                "number": 1,
+                "title": "Module 1: of Pedagogy)",
+                "topics": [
+                  "Introduction to C",
+                  "Introduction to computers",
+                  "input and output devices"
+                ]
+              },
+              {
+                "number": 2,
+                "title": "Module 2: of Pedagogy)",
+                "topics": [
+                  "Operators in C, Type conversion and typecasting",
+                  "Decision control and Looping statements",
+                  "Introduction to decision control"
+                ]
+              },
+              {
+                "number": 3,
+                "title": "Module 3: of Pedagogy)",
+                "topics": [
+                  "Functions",
+                  "Introduction using functions",
+                  "Function definition"
+                ]
+              },
+              {
+                "number": 4,
+                "title": "Module 4: of Pedagogy)",
+                "topics": [
+                  "Strings and Pointers",
+                  "string taxonomy",
+                  "operations on strings"
+                ]
+              },
+              {
+                "number": 5,
+                "title": "Module 5: of Pedagogy)",
+                "topics": [
+                  "Structure",
+                  "Union",
+                  "and Enumerated Data Type"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "semester": 2,
+        "subjects": [
+          {
+            "code": "BMATC201",
+            "name": "Mathematics-II for Civil Engineering stream",
+            "semester": 2,
+            "credits": 4,
+            "source_url": "https://vtu.ac.in/pdf/2022syll/BMATC201.pdf",
+            "modules": [
+              {
+                "number": 1,
+                "title": "Module 1: Integral Calculus",
+                "topics": [
+                  "Introduction to Integral Calculus in Civil Engineering applications",
+                  "Multiple Integrals",
+                  "Evaluation of double and triple integrals"
+                ]
+              },
+              {
+                "number": 2,
+                "title": "Module 2: Vector Calculus",
+                "topics": [
+                  "Introduction to Vector Calculus in Civil Engineering applications",
+                  "Vector Differentiation: Scalar and vector fields",
+                  "Gradient"
+                ]
+              },
+              {
+                "number": 3,
+                "title": "Module 3: Partial Differential Equations (PDEs)",
+                "topics": [
+                  "Solution of non- homogeneous PDE by direct integration"
+                ]
+              },
+              {
+                "number": 4,
+                "title": "Module 4: Numerical Methods -1",
+                "topics": [
+                  "Solution of algebraic and transcendental equations",
+                  "Regula-Falsi and Newton-Raphson methods (only formulae)",
+                  "Finite differences"
+                ]
+              },
+              {
+                "number": 5,
+                "title": "Module 5: Numerical Methods -2",
+                "topics": [
+                  "Numerical Solution of Ordinary Differential Equations (ODE’s)",
+                  "Modified Euler’s method",
+                  "Problems."
+                ]
+              }
+            ]
+          },
+          {
+            "code": "BMATE201",
+            "name": "Mathematics-II for Electrical & Electronics Engineering Stream",
+            "semester": 2,
+            "credits": 4,
+            "source_url": "https://vtu.ac.in/pdf/2022syll/BMATE201.pdf",
+            "modules": [
+              {
+                "number": 1,
+                "title": "Module 1: Vector Calculus",
+                "topics": [
+                  "Vector Differentiation: Scalar and vector fields",
+                  "Gradient",
+                  "directional derivative"
+                ]
+              },
+              {
+                "number": 2,
+                "title": "Module 2: Vector Space and Linear Transformations",
+                "topics": [
+                  "Vector spaces",
+                  "Definition and examples",
+                  "subspace"
+                ]
+              },
+              {
+                "number": 3,
+                "title": "Module 3: Laplace Transform",
+                "topics": [
+                  "Importance of Laplace Transform for EC & EE engineering applications",
+                  "Existence and Uniqueness of Laplace transform (LT)",
+                  "transform of elementary functions"
+                ]
+              },
+              {
+                "number": 4,
+                "title": "Module 4: Numerical Methods -1",
+                "topics": [
+                  "Solution of algebraic and transcendental equations",
+                  "Regula-Falsi method and Newton-Raphson method (only formulae)",
+                  "Finite differences"
+                ]
+              },
+              {
+                "number": 5,
+                "title": "Module 5: Numerical Methods -2",
+                "topics": [
+                  "Numerical Solution of Ordinary Differential Equations (ODEs)",
+                  "Modified Euler’s method",
+                  "Problems."
+                ]
+              }
+            ]
+          },
+          {
+            "code": "BMATM201",
+            "name": "Mathematics-II for Mechanical Engineering stream",
+            "semester": 2,
+            "credits": 4,
+            "source_url": "https://vtu.ac.in/pdf/2022syll/BMAT201.pdf",
+            "modules": [
+              {
+                "number": 1,
+                "title": "Module 1: Integral Calculus",
+                "topics": [
+                  "Introduction to Integral Calculus in Mechanical Engineering applications",
+                  "Multiple Integrals",
+                  "Evaluation of double and triple integrals"
+                ]
+              },
+              {
+                "number": 2,
+                "title": "Module 2: Vector Calculus",
+                "topics": [
+                  "Introduction to Vector Calculus in Mechanical Engineering applications",
+                  "Vector Differentiation: Scalar and vector fields",
+                  "Gradient"
+                ]
+              },
+              {
+                "number": 3,
+                "title": "Module 3: Partial Differential Equations (PDEs)",
+                "topics": [
+                  "Formation of PDE's by elimination of arbitrary constants and functions",
+                  "Solution of non- homogeneous PDE by direct integration"
+                ]
+              },
+              {
+                "number": 4,
+                "title": "Module 4: Numerical Methods -1",
+                "topics": [
+                  "Solution of algebraic and transcendental equations",
+                  "Regula-Falsi and Newton-Raphson methods (only formulae)",
+                  "Finite differences"
+                ]
+              },
+              {
+                "number": 5,
+                "title": "Module 5: Numerical Methods -2",
+                "topics": [
+                  "Numerical Solution of Ordinary Differential Equations (ODEs)",
+                  "Modified Euler’s method",
+                  "Problems."
+                ]
+              }
+            ]
+          },
+          {
+            "code": "BMATS201",
+            "name": "Mathematics-II for Computer Science and Engineering stream",
+            "semester": 2,
+            "credits": 4,
+            "source_url": "https://vtu.ac.in/pdf/2022syll/BMATS201.pdf",
+            "modules": [
+              {
+                "number": 2,
+                "title": "Module 2: Vector Calculus",
+                "topics": [
+                  "Introduction to Vector Calculus in Computer Science & Engineering",
+                  "Scalar and vector fields",
+                  "Gradient"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "scheme": "2022 Scheme",
+    "branch": "First Year - Chemistry Cycle",
+    "semesters": [
+      {
+        "semester": 1,
+        "subjects": [
+          {
+            "code": "BCHEE102",
+            "name": "Chemistry for EEE Stream",
+            "semester": 1,
+            "credits": null,
+            "source_url": "https://vtu.ac.in/pdf/2022syll/BCHEE102.pdf",
+            "modules": [
+              {
+                "number": 1,
+                "title": "Module 1: ChemistryofElectronicMaterials",
+                "topics": [
+                  "ConductorsandInsulators:Introduction,principlewithexamples",
+                  "Semiconductors",
+                  "propertiesandcommercialapplicationsofgrapheneoxide"
+                ]
+              },
+              {
+                "number": 2,
+                "title": "Module 2: EnergyConversionandStorage",
+                "topics": [
+                  "Batteries: Introduction, classification of batteries",
+                  "Components, construction, working andapplications of modern batteries",
+                  "Na-ion battery"
+                ]
+              },
+              {
+                "number": 3,
+                "title": "Module 3: CorrosionScienceandE-wasteManagement",
+                "topics": [
+                  "Corrosion Penetration Rate (CPR) - Introductionandnumerical problem",
+                  "E-waste Management",
+                  "sources"
+                ]
+              },
+              {
+                "number": 4,
+                "title": "Module 4: NanomaterialsandDisplaySystems",
+                "topics": [
+                  "Nanomaterials",
+                  "size dependent properties of nanomaterials (Surface area,Catalytic",
+                  "Conducting)"
+                ]
+              },
+              {
+                "number": 5,
+                "title": "Module 5: SensorsinAnalyticalTechniques",
+                "topics": [
+                  "Electrode System: Introduction, types of electrodes",
+                  "Ion selective electrode – definition,construction",
+                  "working and applications of glass electrode"
+                ]
+              }
+            ]
+          },
+          {
+            "code": "BCHES102",
+            "name": "Applied Chemistry for Computer Science &Engineering stream",
+            "semester": 1,
+            "credits": 4,
+            "source_url": "https://vtu.ac.in/pdf/2022syll/BCHES102.pdf",
+            "modules": [
+              {
+                "number": 1,
+                "title": "Module 1: SensorsandEnergySystems",
+                "topics": [
+                  "PropertiesandApplications",
+                  "Self-learning",
+                  "Types of electrochemical sensor"
+                ]
+              },
+              {
+                "number": 2,
+                "title": "Module 2: MaterialsforMemoryandDisplaySystems",
+                "topics": [
+                  "Memory Devices",
+                  "Basic concepts of electronic memory",
+                  "Liquid crystals (LC’s) - Introduction"
+                ]
+              },
+              {
+                "number": 3,
+                "title": "Module 3: CorrosionandElectrodeSystem",
+                "topics": [
+                  "Corrosion Penetration Rate (CPR) - Introductionandnumerical problem",
+                  "Electrode System: Introduction, types of electrodes",
+                  "Ion selective electrode – definition,construction"
+                ]
+              },
+              {
+                "number": 4,
+                "title": "Module 4: PolymersandGreenFuels",
+                "topics": [
+                  "Green Fuels",
+                  "construction and working of solar photovoltaic cell",
+                  "advantages,and disadvantages"
+                ]
+              },
+              {
+                "number": 5,
+                "title": "Module 5: E-WasteManagement",
+                "topics": [
+                  "E-Waste",
+                  "sources of e-waste",
+                  "Composition"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "semester": 2,
+        "subjects": [
+          {
+            "code": "BCEDK203",
+            "name": "Computer Aided Engineering Drawing (Common to All )",
+            "semester": 2,
+            "credits": 3,
+            "source_url": "https://vtu.ac.in/pdf/2022syll/BCEDK103.pdf",
+            "modules": [
+              {
+                "number": 1,
+                "title": "Module 1: Introduction: for CIE only",
+                "topics": [
+                  "Significance of Engineering drawing",
+                  "BIS Conventions of Engineering Drawing",
+                  "Free hand sketching of engineering drawing"
+                ]
+              },
+              {
+                "number": 2,
+                "title": "Module 2: Orthographic Projection of Solids",
+                "topics": [
+                  "Orthographic projection of right regular solids (Solids Resting on HP only)",
+                  "Prisms & Pyramids (triangle",
+                  "square"
+                ]
+              },
+              {
+                "number": 3,
+                "title": "Module 3: Isometric Projections",
+                "topics": [
+                  "Isometric scale",
+                  "Isometric projection of hexahedron (cube)",
+                  "right regular prisms"
+                ]
+              },
+              {
+                "number": 4,
+                "title": "Module 4: Development of Lateral Surfaces of Solids",
+                "topics": [
+                  "Development of lateral surfaces of right regular prisms",
+                  "cylinders",
+                  "pyramids and cones resting with base on HP only"
+                ]
+              },
+              {
+                "number": 5,
+                "title": "Module 5: Multidisciplinary Applications & Practice (For CIE Only)",
+                "topics": [
+                  "Free hand Sketching",
+                  "True free hand",
+                  "Guided Free hand"
+                ]
+              }
+            ]
+          },
+          {
+            "code": "BCHEC202",
+            "name": "Applied Chemistry for Civil Engineering stream",
+            "semester": 2,
+            "credits": 4,
+            "source_url": "https://vtu.ac.in/pdf/2022syll/BCHEC102.pdf",
+            "modules": [
+              {
+                "number": 1,
+                "title": "Module 1: StructuralMaterials",
+                "topics": [
+                  "process of setting and hardening of cement",
+                  "additives for cement and testing ofcement",
+                  "Refractories"
+                ]
+              },
+              {
+                "number": 2,
+                "title": "Module 2: EnergyConversionandStorage,Corrosion",
+                "topics": [
+                  "methanol-oxygenfuelcell",
+                  "Storagedevices:Introduction,constructionandworkingofLi-ionbattery",
+                  "electrochemical corrosion of steel in concrete"
+                ]
+              },
+              {
+                "number": 3,
+                "title": "Module 3: WaterTechnologyandNanotechnology",
+                "topics": [
+                  "Water technology",
+                  "water parameters",
+                  "hardness of water"
+                ]
+              },
+              {
+                "number": 4,
+                "title": "Module 4: PolymerandComposites",
+                "topics": [
+                  "Synthesis",
+                  "Fibers:Synthesis,propertiesandapplicationsofnylonfibers",
+                  "Adhesives:Introduction,propertiesandapplicationsofepoxyresin"
+                ]
+              },
+              {
+                "number": 5,
+                "title": "Module 5: PhaseRuleandAnalyticalTechniques",
+                "topics": [
+                  "Phase rule",
+                  "Definition of terms",
+                  "phase"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

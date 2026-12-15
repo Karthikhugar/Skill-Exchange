@@ -16,8 +16,11 @@ import {
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
 import type { Category, Profile } from "@/lib/types";
-import { getCategoryAncestry, indexCategories } from "@/lib/categories";
 import { cn, SUPPORTED_LANGUAGES } from "@/lib/utils";
+import {
+  CategoryTreePicker,
+  type SelectedCategorySummary,
+} from "@/components/shared/category-tree-picker";
 import { BrandLogo, ThemeToggle } from "@/components/shared/brand-logo";
 import { LanguageSwitcher } from "@/components/shared/language-switcher";
 import { useT } from "@/components/providers/i18n-provider";
@@ -37,10 +40,10 @@ const LANGUAGE_META: Record<
 
 export function OnboardingWizard({
   profile,
-  categories,
+  rootCategories,
 }: {
   profile: Profile;
-  categories: Category[];
+  rootCategories: Category[];
 }) {
   const router = useRouter();
   const prefersReduced = useReducedMotion();
@@ -55,65 +58,11 @@ export function OnboardingWizard({
     profile.language_pref || "English"
   );
   const [selectedTopicIds, setSelectedTopicIds] = React.useState<string[]>([]);
-  const [topicSearch, setTopicSearch] = React.useState("");
-  const [onlyMyLevel, setOnlyMyLevel] = React.useState(false);
+  const [selectedSummaries, setSelectedSummaries] = React.useState<
+    SelectedCategorySummary[]
+  >([]);
   const [saving, setSaving] = React.useState(false);
   const [celebrating, setCelebrating] = React.useState(false);
-
-  const catMap = React.useMemo(() => indexCategories(categories), [categories]);
-
-  const rootCategories = React.useMemo(
-    () =>
-      categories
-        .filter((c) => c.type === "board" || c.type === "level")
-        .sort((a, b) => a.name.localeCompare(b.name)),
-    [categories]
-  );
-
-  const enrichedTopics = React.useMemo(() => {
-    return categories
-      .filter((c) => c.type === "topic")
-      .map((t) => {
-        const { subject, root } = getCategoryAncestry(t.id, catMap);
-        return {
-          topic: t,
-          subject,
-          root,
-          matchesLevel:
-            Boolean(educationLevel) && root?.name === educationLevel,
-        };
-      })
-      .sort((a, b) => {
-        if (a.matchesLevel !== b.matchesLevel) return a.matchesLevel ? -1 : 1;
-        return a.topic.name.localeCompare(b.topic.name);
-      });
-  }, [categories, catMap, educationLevel]);
-
-  const filteredTopics = React.useMemo(() => {
-    const q = topicSearch.trim().toLowerCase();
-    return enrichedTopics.filter((item) => {
-      if (onlyMyLevel && !item.matchesLevel) return false;
-      if (!q) return true;
-      return (
-        item.topic.name.toLowerCase().includes(q) ||
-        (item.subject?.name.toLowerCase().includes(q) ?? false) ||
-        (item.root?.name.toLowerCase().includes(q) ?? false)
-      );
-    });
-  }, [enrichedTopics, topicSearch, onlyMyLevel]);
-
-  const toggleTopic = (id: string) => {
-    setSelectedTopicIds((prev) => {
-      if (prev.includes(id)) {
-        return prev.filter((x) => x !== id);
-      }
-      if (prev.length >= 2) {
-        toast.info("You can pick exactly 2 trial topics. Deselect one to swap.");
-        return prev;
-      }
-      return [...prev, id];
-    });
-  };
 
   const handleStep1Next = () => {
     if (fullName.trim().length < 2) {
@@ -229,7 +178,7 @@ export function OnboardingWizard({
               {selectedTopicIds.map((id) => (
                 <Badge key={id} tone="brand" className="px-3 py-1">
                   <Check className="h-3 w-3" />
-                  {catMap.get(id)?.name}
+                  {selectedSummaries.find((s) => s.id === id)?.name ?? "Topic"}
                 </Badge>
               ))}
             </div>
@@ -424,110 +373,19 @@ export function OnboardingWizard({
                     </Badge>
                   </div>
 
-                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-                    <div className="relative flex-1">
-                      <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                      <Input
-                        value={topicSearch}
-                        onChange={(e) => setTopicSearch(e.target.value)}
-                        placeholder="Search topics, subjects, or boards (e.g. Dynamic Programming, GST, CBSE)..."
-                        className="pl-10"
-                        aria-label="Search topics"
-                      />
-                    </div>
-                    {educationLevel && (
-                      <Button
-                        type="button"
-                        variant={onlyMyLevel ? "primary" : "outline"}
-                        size="sm"
-                        onClick={() => setOnlyMyLevel((v) => !v)}
-                        className="shrink-0 h-11"
-                      >
-                        {onlyMyLevel
-                          ? `Showing ${educationLevel}`
-                          : `Filter: ${educationLevel}`}
-                      </Button>
-                    )}
-                  </div>
-
-                  {selectedTopicIds.length > 0 && (
-                    <div className="flex flex-wrap items-center gap-2 rounded-xl bg-secondary/50 px-3 py-2">
-                      <span className="text-xs font-medium text-muted-foreground">
-                        Selected:
-                      </span>
-                      {selectedTopicIds.map((id) => (
-                        <button
-                          key={id}
-                          type="button"
-                          onClick={() => toggleTopic(id)}
-                          className="inline-flex items-center gap-1.5 rounded-full brand-gradient px-3 py-1 text-xs font-medium text-white cursor-pointer hover:brightness-110"
-                        >
-                          {catMap.get(id)?.name}
-                          <span aria-hidden>×</span>
-                        </button>
-                      ))}
-                    </div>
-                  )}
-
-                  <div className="grid max-h-[340px] grid-cols-1 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-2">
-                    {filteredTopics.map(({ topic, subject, root, matchesLevel }) => {
-                      const selected = selectedTopicIds.includes(topic.id);
-                      const disabled =
-                        !selected && selectedTopicIds.length >= 2;
-                      return (
-                        <motion.button
-                          key={topic.id}
-                          type="button"
-                          whileTap={prefersReduced ? undefined : { scale: 0.98 }}
-                          onClick={() => toggleTopic(topic.id)}
-                          aria-pressed={selected}
-                          className={cn(
-                            "flex items-start justify-between gap-3 rounded-2xl border p-3.5 text-left transition-all cursor-pointer",
-                            selected
-                              ? "border-indigo-500 bg-indigo-500/12 ring-1 ring-indigo-500/40"
-                              : disabled
-                                ? "border-border/50 bg-secondary/20 opacity-55 hover:opacity-80"
-                                : "border-border bg-secondary/25 hover:border-indigo-500/40 hover:bg-secondary/50"
-                          )}
-                        >
-                          <div className="min-w-0">
-                            <p className="text-sm font-semibold text-foreground leading-snug">
-                              {topic.name}
-                            </p>
-                            <p className="mt-1 truncate text-xs text-muted-foreground">
-                              {root?.name}
-                              {subject ? ` · ${subject.name}` : ""}
-                            </p>
-                            {matchesLevel && (
-                              <span className="mt-1.5 inline-block text-[10px] font-semibold uppercase tracking-wide text-indigo-500">
-                                Matches your track
-                              </span>
-                            )}
-                          </div>
-                          <motion.span
-                            initial={false}
-                            animate={{
-                              scale: selected ? 1 : 0.85,
-                            }}
-                            className={cn(
-                              "mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition-colors",
-                              selected
-                                ? "border-transparent brand-gradient text-white"
-                                : "border-border bg-background"
-                            )}
-                          >
-                            {selected && <Check className="h-3.5 w-3.5" />}
-                          </motion.span>
-                        </motion.button>
-                      );
-                    })}
-                    {filteredTopics.length === 0 && (
-                      <p className="col-span-full py-10 text-center text-sm text-muted-foreground">
-                        No topics match &ldquo;{topicSearch}&rdquo;. Try clearing
-                        the filter.
-                      </p>
-                    )}
-                  </div>
+                  <CategoryTreePicker
+                    mode="multi"
+                    maxSelected={2}
+                    selectableTypes={["subject", "module", "topic"]}
+                    initialRoots={rootCategories}
+                    selectedIds={selectedTopicIds}
+                    selectedSummaries={selectedSummaries}
+                    placeholder="Search VTU subject code (e.g. BCS303), subject, or topic..."
+                    onChange={(ids, summaries) => {
+                      setSelectedTopicIds(ids);
+                      setSelectedSummaries(summaries);
+                    }}
+                  />
 
                   <div className="flex items-center justify-between pt-2">
                     <Button

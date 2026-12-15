@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { fetchCategoriesWithAncestors } from "@/lib/cache/reference-data";
 import { getCategoryAncestry, indexCategories } from "@/lib/categories";
 import type { Category, Profile, UserStats } from "@/lib/types";
 import { ProfileView } from "@/components/profile/profile-view";
@@ -17,18 +18,20 @@ export default async function ProfilePage() {
   const [
     { data: profile },
     { data: userTopicRows },
-    { data: categories },
     { data: stats },
   ] = await Promise.all([
     supabase.from("profiles").select("*").eq("id", user.id).single(),
     supabase.from("user_topics").select("category_id").eq("user_id", user.id),
-    supabase.from("categories").select("id, parent_id, name, type, slug"),
     supabase.from("user_stats").select("*").eq("user_id", user.id).maybeSingle(),
   ]);
 
   if (!profile) redirect("/onboarding");
 
-  const catMap = indexCategories((categories ?? []) as Category[]);
+  const categories = await fetchCategoriesWithAncestors(
+    supabase,
+    (userTopicRows ?? []).map((r) => r.category_id)
+  );
+  const catMap = indexCategories(categories);
   const topics = (userTopicRows ?? [])
     .map((r) => getCategoryAncestry(r.category_id, catMap))
     .filter(
@@ -38,6 +41,7 @@ export default async function ProfilePage() {
         topic: Category;
         subject: Category | null;
         root: Category | null;
+        chain: Category[];
       } => Boolean(x.topic)
     );
 

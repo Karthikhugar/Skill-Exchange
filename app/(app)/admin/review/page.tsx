@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { fetchCategoriesWithAncestors } from "@/lib/cache/reference-data";
 import { getCategoryAncestry, indexCategories } from "@/lib/categories";
 import type { Category, ExplanationAiFeedback } from "@/lib/types";
 import {
@@ -16,7 +17,6 @@ export default async function AdminReviewPage() {
     { data: pendingVideos },
     { data: pendingAttempts },
     { data: profiles },
-    { data: categories },
     { data: tests },
     { data: feedbackRows },
   ] = await Promise.all([
@@ -32,9 +32,13 @@ export default async function AdminReviewPage() {
       .eq("status", "pending_review")
       .order("submitted_at", { ascending: true }),
     supabase.from("profiles").select("id, full_name"),
-    supabase.from("categories").select("id, parent_id, name, type, slug"),
     supabase.from("tests").select("id, title, pass_mark, category_id"),
     supabase.from("explanation_ai_feedback").select("*"),
+  ]);
+
+  const categories = await fetchCategoriesWithAncestors(supabase, [
+    ...(pendingVideos ?? []).map((v) => v.category_id),
+    ...(tests ?? []).map((t) => t.category_id),
   ]);
 
   const profileMap = new Map<string, string>();

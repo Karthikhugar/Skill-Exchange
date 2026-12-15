@@ -1,5 +1,14 @@
 export type UserRole = "learner" | "contributor" | "admin";
-export type CategoryType = "board" | "level" | "subject" | "topic";
+export type CategoryType =
+  | "board"
+  | "level"
+  | "university"
+  | "scheme"
+  | "branch"
+  | "semester"
+  | "subject"
+  | "module"
+  | "topic";
 export type VideoStatus = "pending" | "approved" | "rejected";
 export type VideoKind = "lesson" | "explanation";
 export type VideoAccessVia = "trial" | "credits";
@@ -28,6 +37,14 @@ export interface Category {
   name: string;
   type: CategoryType;
   slug: string;
+  subject_code?: string | null;
+  scheme?: string | null;
+  semester?: number | null;
+  credits?: number | null;
+  source_url?: string | null;
+  ancestors?: string[];
+  has_children?: boolean;
+  breadcrumb?: string;
 }
 
 export interface CategoryTreeNode extends Category {

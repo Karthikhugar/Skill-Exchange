@@ -5,7 +5,7 @@ import {
   getCachedUser,
   getCachedUserStats,
 } from "@/lib/supabase/request-cache";
-import { getCachedCategories } from "@/lib/cache/reference-data";
+import { fetchCategoriesWithAncestors } from "@/lib/cache/reference-data";
 import {
   enrichVideos,
   getCategoryAncestry,
@@ -41,7 +41,6 @@ export default async function DashboardPage() {
   const [
     profile,
     userStats,
-    cachedCategories,
     { data: creditSummary },
     { data: userTopicRows },
     { data: accessRows },
@@ -57,7 +56,6 @@ export default async function DashboardPage() {
   ] = await Promise.all([
     getCachedProfile(user.id),
     getCachedUserStats(user.id),
-    getCachedCategories(),
     supabase
       .from("user_credit_summary")
       .select("*")
@@ -100,18 +98,12 @@ export default async function DashboardPage() {
 
   if (!profile) redirect("/onboarding");
 
-  const categories =
-    cachedCategories.length > 0
-      ? cachedCategories
-      : ((
-          await supabase
-            .from("categories")
-            .select("id, parent_id, name, type, slug")
-        ).data ?? []);
-
-  const allCategories = (categories ?? []) as Category[];
-  const catMap = indexCategories(allCategories);
   const topicIds = (userTopicRows ?? []).map((r) => r.category_id);
+  const allCategories = await fetchCategoriesWithAncestors(supabase, [
+    ...topicIds,
+    ...(videos ?? []).map((v) => v.category_id),
+  ]);
+  const catMap = indexCategories(allCategories);
 
   const userTopics = topicIds
     .map((id) => getCategoryAncestry(id, catMap))
@@ -122,6 +114,7 @@ export default async function DashboardPage() {
         topic: Category;
         subject: Category | null;
         root: Category | null;
+        chain: Category[];
       } => Boolean(x.topic)
     );
 

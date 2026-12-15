@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import type { Category, Profile } from "@/lib/types";
+import { getCachedRootCategories } from "@/lib/cache/reference-data";
+import type { Profile } from "@/lib/types";
 import { OnboardingWizard } from "@/components/onboarding/onboarding-wizard";
 
 export const metadata = { title: "Onboarding" };
@@ -13,9 +14,9 @@ export default async function OnboardingPage() {
 
   if (!user) redirect("/login");
 
-  const [{ data: profile }, { data: categories }] = await Promise.all([
+  const [{ data: profile }, rootCategories] = await Promise.all([
     supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
-    supabase.from("categories").select("id, parent_id, name, type, slug"),
+    getCachedRootCategories(),
   ]);
 
   if (profile?.onboarded) {
@@ -35,7 +36,7 @@ export default async function OnboardingPage() {
   return (
     <OnboardingWizard
       profile={fallbackProfile}
-      categories={(categories ?? []) as Category[]}
+      rootCategories={rootCategories}
     />
   );
 }

@@ -3,7 +3,7 @@ import {
   getCachedServerClient,
   getCachedUser,
 } from "@/lib/supabase/request-cache";
-import { getCachedCategories } from "@/lib/cache/reference-data";
+import { fetchCategoriesWithAncestors } from "@/lib/cache/reference-data";
 import { getCategoryAncestry, indexCategories } from "@/lib/categories";
 import type { AttemptRecord, Category, TestRecord } from "@/lib/types";
 import {
@@ -23,14 +23,12 @@ export default async function TestsPage() {
 
   const [
     { data: tests },
-    cachedCategories,
     { data: userTopics },
     { data: attempts },
     { data: rewardRule },
     { data: qCounts },
   ] = await Promise.all([
     supabase.from("tests").select("*").order("created_at", { ascending: true }),
-    getCachedCategories(),
     supabase.from("user_topics").select("category_id").eq("user_id", user.id),
     supabase
       .from("attempts")
@@ -45,29 +43,25 @@ export default async function TestsPage() {
     supabase.rpc("get_test_question_counts"),
   ]);
 
-  const categories =
-    cachedCategories.length > 0
-      ? cachedCategories
-      : ((
-          await supabase
-            .from("categories")
-            .select("id, parent_id, name, type, slug")
-        ).data ?? []);
-
   const typedTests = (tests ?? []) as TestRecord[];
+  const myTopicIds = (userTopics ?? []).map((r) => r.category_id);
+  const categories = await fetchCategoriesWithAncestors(supabase, [
+    ...typedTests.map((t) => t.category_id),
+    ...myTopicIds,
+  ]);
   const qCountMap = new Map<string, number>(
     ((qCounts ?? []) as { test_id: string; question_count: number }[]).map(
       (r) => [r.test_id, Number(r.question_count ?? 0)]
     )
   );
 
-  const catMap = indexCategories((categories ?? []) as Category[]);
-  const myTopicSet = new Set((userTopics ?? []).map((r) => r.category_id));
+  const catMap = indexCategories(categories);
+  const myTopicSet = new Set(myTopicIds);
   const typedAttempts = (attempts ?? []) as AttemptRecord[];
 
   const enriched: EnrichedTestItem[] = typedTests
     .map((t) => {
-      const { topic, subject, root } = getCategoryAncestry(
+      const { topic, subject, root, chain } = getCategoryAncestry(
         t.category_id,
         catMap
       );
@@ -78,13 +72,17 @@ export default async function TestsPage() {
           .filter((a) => a.passed || a.status === "passed")
           .sort((a, b) => Number(b.total) - Number(a.total))[0] ?? null;
 
+      const matchesUserTopic =
+        myTopicSet.has(t.category_id) ||
+        chain.some((node) => myTopicSet.has(node.id));
+
       return {
         ...t,
         questionCount: qCountMap.get(t.id) ?? 0,
         topic,
         subject,
         root,
-        matchesUserTopic: myTopicSet.has(t.category_id),
+        matchesUserTopic,
         latestAttempt,
         bestPassedAttempt,
       };

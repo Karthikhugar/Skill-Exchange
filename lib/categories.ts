@@ -43,12 +43,34 @@ export function getCategoryAncestry(
   topic: Category | null;
   subject: Category | null;
   root: Category | null;
+  chain: Category[];
 } {
   const topic = categoryMap.get(categoryId) ?? null;
-  if (!topic) return { topic: null, subject: null, root: null };
-  const subject = topic.parent_id ? categoryMap.get(topic.parent_id) ?? null : null;
-  const root = subject?.parent_id ? categoryMap.get(subject.parent_id) ?? null : null;
-  return { topic, subject, root };
+  if (!topic) return { topic: null, subject: null, root: null, chain: [] };
+
+  const chain: Category[] = [];
+  if (topic.ancestors && topic.ancestors.length > 0) {
+    for (const aid of topic.ancestors) {
+      const node = categoryMap.get(aid);
+      if (node) chain.push(node);
+    }
+    chain.push(topic);
+  } else {
+    let curr: Category | null = topic;
+    const seen = new Set<string>();
+    while (curr && !seen.has(curr.id)) {
+      seen.add(curr.id);
+      chain.unshift(curr);
+      curr = curr.parent_id ? (categoryMap.get(curr.parent_id) ?? null) : null;
+    }
+  }
+
+  const root = chain[0] ?? topic;
+  const subject =
+    chain.find((c) => c.type === "subject") ??
+    (topic.parent_id ? (categoryMap.get(topic.parent_id) ?? null) : null);
+
+  return { topic, subject, root, chain };
 }
 
 export function getDescendantTopicIds(
@@ -110,7 +132,10 @@ export function enrichVideos(params: {
   const topicSet = new Set(userTopicIds);
 
   return videos.map((v) => {
-    const { topic, subject, root } = getCategoryAncestry(v.category_id, catMap);
+    const { topic, subject, root, chain } = getCategoryAncestry(
+      v.category_id,
+      catMap
+    );
     const stat: VideoStats = statsMap.get(v.id) ?? {
       video_id: v.id,
       avg_rating: 0,
@@ -120,10 +145,23 @@ export function enrichVideos(params: {
     const via = accessMap.get(v.id) ?? null;
     const isOwner = currentUserId && v.uploader_id === currentUserId;
 
+    const categoryAncestors =
+      topic?.ancestors && topic.ancestors.length > 0
+        ? topic.ancestors
+        : chain.slice(0, -1).map((c) => c.id);
+
+    const matchesTopicHierarchically =
+      topicSet.has(v.category_id) ||
+      categoryAncestors.some((aid) => topicSet.has(aid)) ||
+      userTopicIds.some((tid) => {
+        const ut = catMap.get(tid);
+        return Boolean(ut?.ancestors?.includes(v.category_id));
+      });
+
     let access_state: AccessState = "locked";
     if (via || isOwner) {
       access_state = "unlocked";
-    } else if (topicSet.has(v.category_id) && trialUsedCount < 2) {
+    } else if (matchesTopicHierarchically && trialUsedCount < 2) {
       access_state = "trial_eligible";
     }
 

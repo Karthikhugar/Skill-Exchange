@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { fetchCategoriesWithAncestors } from "@/lib/cache/reference-data";
 import { enrichVideos } from "@/lib/categories";
 import type {
   Category,
@@ -26,7 +27,6 @@ export default async function PlaylistsPage() {
     { data: playlists },
     { data: playlistItems },
     { data: videos },
-    { data: categories },
     { data: stats },
     { data: uploaders },
     { data: accessRows },
@@ -44,7 +44,6 @@ export default async function PlaylistsPage() {
       .eq("status", "approved")
       .eq("kind", "lesson")
       .order("created_at", { ascending: false }),
-    supabase.from("categories").select("id, parent_id, name, type, slug"),
     supabase.from("video_stats").select("*"),
     supabase.from("uploader_profiles").select("*"),
     supabase
@@ -55,6 +54,11 @@ export default async function PlaylistsPage() {
       .from("user_topics")
       .select("category_id")
       .eq("user_id", user.id),
+  ]);
+
+  const categories = await fetchCategoriesWithAncestors(supabase, [
+    ...(videos ?? []).map((v) => v.category_id),
+    ...(topicRows ?? []).map((t) => t.category_id),
   ]);
 
   const itemsByPlaylist = new Map<string, string[]>();

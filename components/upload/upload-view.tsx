@@ -27,6 +27,10 @@ import { Badge } from "@/components/ui/badge";
 import { Input, Label, Textarea } from "@/components/ui/input";
 import { ProgressBar } from "@/components/ui/popover";
 import { PageMotion } from "@/components/shared/motion";
+import {
+  CategoryTreePicker,
+  type SelectedCategorySummary,
+} from "@/components/shared/category-tree-picker";
 
 function uploadWithProgress(params: {
   url: string;
@@ -66,11 +70,11 @@ function uploadWithProgress(params: {
 
 export function UploadView({
   profile,
-  categories,
+  rootCategories,
   initialMyVideos,
 }: {
   profile: Profile;
-  categories: Category[];
+  rootCategories: Category[];
   initialMyVideos: VideoRecord[];
 }) {
   const isAllowed =
@@ -96,9 +100,9 @@ export function UploadView({
   const [language, setLanguage] = React.useState(
     profile.language_pref || "English"
   );
-  const [rootId, setRootId] = React.useState("");
-  const [subjectId, setSubjectId] = React.useState("");
   const [topicId, setTopicId] = React.useState("");
+  const [selectedCategory, setSelectedCategory] =
+    React.useState<SelectedCategorySummary | null>(null);
 
   const [uploading, setUploading] = React.useState(false);
   const [uploadProgress, setUploadProgress] = React.useState(0);
@@ -123,29 +127,7 @@ export function UploadView({
     };
   }, [thumbPreviewUrl]);
 
-  const roots = React.useMemo(
-    () =>
-      categories
-        .filter((c) => c.type === "board" || c.type === "level")
-        .sort((a, b) => a.name.localeCompare(b.name)),
-    [categories]
-  );
-
-  const subjects = React.useMemo(
-    () =>
-      categories
-        .filter((c) => c.type === "subject" && c.parent_id === rootId)
-        .sort((a, b) => a.name.localeCompare(b.name)),
-    [categories, rootId]
-  );
-
-  const topics = React.useMemo(
-    () =>
-      categories
-        .filter((c) => c.type === "topic" && c.parent_id === subjectId)
-        .sort((a, b) => a.name.localeCompare(b.name)),
-    [categories, subjectId]
-  );
+  // Lazy-loaded via CategoryTreePicker
 
   if (!isAllowed) {
     return (
@@ -346,17 +328,18 @@ export function UploadView({
     setThumbPreviewUrl(null);
     setTitle("");
     setDescription("");
-    setRootId("");
-    setSubjectId("");
     setTopicId("");
+    setSelectedCategory(null);
     setDurationSec(0);
     setUploadProgress(0);
     setStep("compose");
   };
 
-  const selectedRootName = roots.find((r) => r.id === rootId)?.name;
-  const selectedSubjectName = subjects.find((s) => s.id === subjectId)?.name;
-  const selectedTopicName = topics.find((t) => t.id === topicId)?.name;
+  const selectedCategoryPath = selectedCategory
+    ? [selectedCategory.breadcrumb, selectedCategory.name]
+        .filter(Boolean)
+        .join(" › ")
+    : "Not selected";
 
   return (
     <PageMotion className="space-y-8">
@@ -433,8 +416,7 @@ export function UploadView({
                 <div>
                   <p className="text-xs text-muted-foreground">Category</p>
                   <p className="text-sm font-medium text-indigo-500">
-                    {selectedRootName} · {selectedSubjectName} ·{" "}
-                    {selectedTopicName}
+                    {selectedCategoryPath}
                   </p>
                 </div>
                 <div>
@@ -638,66 +620,21 @@ export function UploadView({
                 />
               </div>
 
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <div className="space-y-1.5">
-                  <Label htmlFor="cat-root">Board / Level</Label>
-                  <select
-                    id="cat-root"
-                    value={rootId}
-                    onChange={(e) => {
-                      setRootId(e.target.value);
-                      setSubjectId("");
-                      setTopicId("");
-                    }}
-                    className="h-11 w-full rounded-xl border border-input bg-background px-3 text-sm"
-                  >
-                    <option value="">Select...</option>
-                    {roots.map((r) => (
-                      <option key={r.id} value={r.id}>
-                        {r.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label htmlFor="cat-subject">Subject</Label>
-                  <select
-                    id="cat-subject"
-                    value={subjectId}
-                    disabled={!rootId}
-                    onChange={(e) => {
-                      setSubjectId(e.target.value);
-                      setTopicId("");
-                    }}
-                    className="h-11 w-full rounded-xl border border-input bg-background px-3 text-sm disabled:opacity-50"
-                  >
-                    <option value="">Select...</option>
-                    {subjects.map((s) => (
-                      <option key={s.id} value={s.id}>
-                        {s.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label htmlFor="cat-topic">Topic</Label>
-                  <select
-                    id="cat-topic"
-                    value={topicId}
-                    disabled={!subjectId}
-                    onChange={(e) => setTopicId(e.target.value)}
-                    className="h-11 w-full rounded-xl border border-input bg-background px-3 text-sm disabled:opacity-50"
-                  >
-                    <option value="">Select...</option>
-                    {topics.map((t) => (
-                      <option key={t.id} value={t.id}>
-                        {t.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+              <div className="space-y-1.5">
+                <Label>Curriculum Subject / Module / Topic</Label>
+                <CategoryTreePicker
+                  mode="single"
+                  compact
+                  selectableTypes={["subject", "module", "topic"]}
+                  initialRoots={rootCategories}
+                  selectedIds={topicId ? [topicId] : []}
+                  selectedSummaries={selectedCategory ? [selectedCategory] : []}
+                  placeholder="Search VTU subject code (BCS306A) or browse..."
+                  onChange={(ids, summaries) => {
+                    setTopicId(ids[0] ?? "");
+                    setSelectedCategory(summaries[0] ?? null);
+                  }}
+                />
               </div>
 
               <div className="space-y-1.5">

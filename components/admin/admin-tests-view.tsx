@@ -25,15 +25,21 @@ import {
 } from "@/components/ui/dialog";
 import { PageMotion } from "@/components/shared/motion";
 import { EmptyState } from "@/components/shared/data-states";
+import {
+  CategoryTreePicker,
+  type SelectedCategorySummary,
+} from "@/components/shared/category-tree-picker";
 
 export function AdminTestsView({
   initialTests,
   initialQuestions,
   topics,
+  rootCategories = [],
 }: {
   initialTests: TestRecord[];
   initialQuestions: QuestionAdmin[];
   topics: { id: string; label: string }[];
+  rootCategories?: Category[];
 }) {
   const [tests, setTests] = React.useState(initialTests);
   const [questions, setQuestions] = React.useState(initialQuestions);
@@ -46,6 +52,8 @@ export function AdminTestsView({
   const [editingTest, setEditingTest] = React.useState<TestRecord | null>(null);
   const [testTitle, setTestTitle] = React.useState("");
   const [testCatId, setTestCatId] = React.useState(topics[0]?.id ?? "");
+  const [testCatSummary, setTestCatSummary] =
+    React.useState<SelectedCategorySummary | null>(null);
   const [testDiff, setTestDiff] = React.useState("Intermediate");
   const [testPassMark, setTestPassMark] = React.useState(60);
   const [testTimeMin, setTestTimeMin] = React.useState(15);
@@ -443,19 +451,32 @@ export function AdminTestsView({
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="t-cat">Topic</Label>
-              <select
-                id="t-cat"
-                value={testCatId}
-                onChange={(e) => setTestCatId(e.target.value)}
-                className="h-11 w-full rounded-xl border border-input bg-background px-3 text-sm"
-              >
-                {topics.map((tp) => (
-                  <option key={tp.id} value={tp.id}>
-                    {tp.label}
-                  </option>
-                ))}
-              </select>
+              <Label>Curriculum Subject / Module / Topic</Label>
+              <CategoryTreePicker
+                mode="single"
+                compact
+                selectableTypes={["subject", "module", "topic"]}
+                initialRoots={rootCategories}
+                selectedIds={testCatId ? [testCatId] : []}
+                selectedSummaries={
+                  testCatSummary
+                    ? [testCatSummary]
+                    : testCatId && topicMap.get(testCatId)
+                      ? [
+                          {
+                            id: testCatId,
+                            name: topicMap.get(testCatId)!,
+                            type: "topic",
+                          },
+                        ]
+                      : []
+                }
+                placeholder="Search VTU subject code or topic..."
+                onChange={(ids, summaries) => {
+                  setTestCatId(ids[0] ?? "");
+                  setTestCatSummary(summaries[0] ?? null);
+                }}
+              />
             </div>
 
             <div className="grid grid-cols-3 gap-3">

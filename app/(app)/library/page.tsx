@@ -4,10 +4,12 @@ import {
   getCachedServerClient,
   getCachedUser,
 } from "@/lib/supabase/request-cache";
-import { getCachedCategories } from "@/lib/cache/reference-data";
+import {
+  fetchCategoriesWithAncestors,
+  getCachedRootCategories,
+} from "@/lib/cache/reference-data";
 import { enrichVideos } from "@/lib/categories";
 import type {
-  Category,
   UploaderProfile,
   VideoAccessVia,
   VideoRecord,
@@ -28,7 +30,7 @@ export default async function LibraryPage() {
 
   const [
     { data: videos },
-    cachedCategories,
+    rootCategories,
     { data: stats },
     { data: uploaders },
     { data: accessRows },
@@ -40,7 +42,7 @@ export default async function LibraryPage() {
       .eq("status", "approved")
       .eq("kind", "lesson")
       .order("created_at", { ascending: false }),
-    getCachedCategories(),
+    getCachedRootCategories(),
     supabase.from("video_stats").select("*"),
     supabase.from("uploader_profiles").select("*"),
     supabase
@@ -53,20 +55,18 @@ export default async function LibraryPage() {
       .eq("user_id", user.id),
   ]);
 
-  const categories =
-    cachedCategories.length > 0
-      ? cachedCategories
-      : ((
-          await supabase
-            .from("categories")
-            .select("id, parent_id, name, type, slug")
-        ).data ?? []);
-
+  const typedVideos = (videos ?? []) as VideoRecord[];
   const userTopicIds = (topicRows ?? []).map((t) => t.category_id);
 
+  // Fetch ONLY categories referenced by approved videos + user's topics (+ their ancestor chains)
+  const categories = await fetchCategoriesWithAncestors(supabase, [
+    ...typedVideos.map((v) => v.category_id),
+    ...userTopicIds,
+  ]);
+
   const enriched = enrichVideos({
-    videos: (videos ?? []) as VideoRecord[],
-    categories: (categories ?? []) as Category[],
+    videos: typedVideos,
+    categories,
     stats: (stats ?? []) as VideoStats[],
     uploaders: (uploaders ?? []) as UploaderProfile[],
     accessRows: (accessRows ?? []) as {
@@ -81,7 +81,8 @@ export default async function LibraryPage() {
     <React.Suspense fallback={<VideoGridSkeleton count={6} />}>
       <LibraryView
         initialVideos={enriched}
-        categories={(categories ?? []) as Category[]}
+        rootCategories={rootCategories}
+        categories={categories}
         userTopicIds={userTopicIds}
       />
     </React.Suspense>

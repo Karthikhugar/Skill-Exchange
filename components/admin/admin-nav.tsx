@@ -7,6 +7,7 @@ import { motion } from "framer-motion";
 import {
   Award,
   BarChart3,
+  BookOpen,
   ClipboardCheck,
   Coins,
   FileBadge2,
@@ -34,6 +35,7 @@ export function AdminNav({
       badge: pendingCount > 0 ? pendingCount : undefined,
     },
     { label: "Tests", href: "/admin/tests", icon: Award },
+    { label: "Curriculum", href: "/admin/curriculum", icon: BookOpen },
     { label: "Users", href: "/admin/users", icon: Users },
     { label: "Credits", href: "/admin/credits", icon: Coins },
     { label: "Certificates", href: "/admin/certificates", icon: FileBadge2 },

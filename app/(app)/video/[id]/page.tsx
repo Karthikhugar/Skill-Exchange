@@ -1,5 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { fetchCategoriesWithAncestors } from "@/lib/cache/reference-data";
 import { enrichVideos } from "@/lib/categories";
 import type {
   Category,
@@ -32,7 +33,6 @@ export default async function VideoPage({
   const [
     { data: videoRow },
     { data: allVideos },
-    { data: categories },
     { data: stats },
     { data: uploaders },
     { data: accessRows },
@@ -52,7 +52,6 @@ export default async function VideoPage({
       .eq("kind", "lesson")
       .neq("id", id)
       .limit(24),
-    supabase.from("categories").select("id, parent_id, name, type, slug"),
     supabase.from("video_stats").select("*"),
     supabase.from("uploader_profiles").select("*"),
     supabase
@@ -93,6 +92,12 @@ export default async function VideoPage({
   if (!videoRow) {
     notFound();
   }
+
+  const categories = await fetchCategoriesWithAncestors(supabase, [
+    videoRow.category_id,
+    ...(allVideos ?? []).map((v) => v.category_id),
+    ...(topicRows ?? []).map((t) => t.category_id),
+  ]);
 
   const userTopicIds = (topicRows ?? []).map((t) => t.category_id);
   const typedAccess = (accessRows ?? []) as {
