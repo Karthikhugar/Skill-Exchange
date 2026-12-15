@@ -103,10 +103,16 @@ export default function RootLayout({
       className={`${dmSans.variable} ${nunito.variable} ${notoDevanagari.variable} ${notoKannada.variable}`}
       suppressHydrationWarning
     >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
-      </head>
-      <body className="min-h-screen text-foreground font-sans antialiased selection:bg-indigo-500/25">
+      <head suppressHydrationWarning />
+      <body
+        suppressHydrationWarning
+        className="min-h-screen text-foreground font-sans antialiased selection:bg-indigo-500/25"
+      >
+        <script
+          id="se-theme-init"
+          suppressHydrationWarning
+          dangerouslySetInnerHTML={{ __html: themeInitScript }}
+        />
         <AppProviders>{children}</AppProviders>
       </body>
     </html>
