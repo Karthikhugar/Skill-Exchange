@@ -41,7 +41,7 @@ export default async function DoubtDetailPage({
       .from("doubt_votes")
       .select("answer_id, value")
       .eq("user_id", user.id),
-    supabase.from("profiles").select("id, full_name, role"),
+    supabase.rpc("get_public_profiles", { p_ids: null }),
   ]);
 
   if (!doubt) notFound();
@@ -52,8 +52,8 @@ export default async function DoubtDetailPage({
   const breadcrumb = chain.map((c) => c.name).join(" › ");
 
   const profileMap = new Map<string, { name: string; role: string }>();
-  (profiles ?? []).forEach((p) =>
-    profileMap.set(p.id, { name: p.full_name || "User", role: p.role })
+  ((profiles ?? []) as { id: string; full_name: string; role: string }[]).forEach((p) =>
+    profileMap.set(p.id, { name: p.full_name || "Member", role: p.role })
   );
 
   const voteMap: Record<string, number> = {};

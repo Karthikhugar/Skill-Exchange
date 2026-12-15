@@ -102,6 +102,20 @@ function downloadIcs(b: BookingItem) {
   URL.revokeObjectURL(url);
 }
 
+function defaultFutureLocalInput(hoursAhead = 3): string {
+  const d = new Date(Date.now() + hoursAhead * 3600 * 1000);
+  d.setMinutes(Math.ceil(d.getMinutes() / 15) * 15, 0, 0);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function getErrMsg(err: unknown, fallback: string): string {
+  if (err && typeof err === "object" && "message" in err && typeof (err as { message: unknown }).message === "string") {
+    return (err as { message: string }).message;
+  }
+  return fallback;
+}
+
 export function SessionsView({
   userId,
   userRole,
@@ -136,6 +150,18 @@ export function SessionsView({
   const [slots, setSlots] = React.useState(initialSlots);
   const [bookings, setBookings] = React.useState(initialBookings);
   const [tz, setTz] = React.useState("Asia/Kolkata");
+
+  React.useEffect(() => {
+    setSlots(initialSlots);
+  }, [initialSlots]);
+
+  React.useEffect(() => {
+    setBookings(initialBookings);
+  }, [initialBookings]);
+
+  React.useEffect(() => {
+    setBalance(initialBalance);
+  }, [initialBalance]);
 
   React.useEffect(() => {
     try {
@@ -181,7 +207,9 @@ export function SessionsView({
   const [hostCatId, setHostCatId] = React.useState("");
   const [hostCatSummary, setHostCatSummary] =
     React.useState<SelectedCategorySummary | null>(null);
-  const [startLocal, setStartLocal] = React.useState("");
+  const [startLocal, setStartLocal] = React.useState(() =>
+    defaultFutureLocalInput(3)
+  );
   const [durationMin, setDurationMin] = React.useState(45);
   const [priceCredits, setPriceCredits] = React.useState(40);
   const [weeksCount, setWeeksCount] = React.useState(1);
@@ -330,13 +358,26 @@ export function SessionsView({
 
   const handleCreateSlots = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!hostCatId || !startLocal) {
-      toast.error("Select a subject/topic and start date & time.");
+    if (!hostCatId) {
+      toast.error("Please select a subject or topic first.");
+      return;
+    }
+    if (!startLocal) {
+      toast.error("Please select a start date & time.");
+      return;
+    }
+    const parsedStart = new Date(startLocal);
+    if (Number.isNaN(parsedStart.getTime())) {
+      toast.error("Invalid start date & time.");
+      return;
+    }
+    if (parsedStart.getTime() <= Date.now() + 30 * 60 * 1000) {
+      toast.error("Start time must be at least 30 minutes in the future.");
       return;
     }
     setCreatingSlot(true);
     try {
-      const isoStart = new Date(startLocal).toISOString();
+      const isoStart = parsedStart.toISOString();
       const supabase = createClient();
       const { data, error } = await supabase.rpc("create_slots", {
         p_category_id: hostCatId,
@@ -347,12 +388,42 @@ export function SessionsView({
         p_custom_meeting_url: customUrl.trim() || null,
       });
       if (error) throw error;
+
+      // Immediately reflect newly created slots in local state
+      const createdIds: string[] = Array.isArray(data?.slot_ids)
+        ? data.slot_ids
+        : [];
+      if (createdIds.length > 0) {
+        const newSlots: SlotItem[] = createdIds.map((id, idx) => {
+          const sDate = new Date(parsedStart.getTime() + idx * 7 * 86400 * 1000);
+          const eDate = new Date(sDate.getTime() + durationMin * 60 * 1000);
+          return {
+            id,
+            contributor_id: userId,
+            contributor_name: "You",
+            category_id: hostCatId,
+            category_name: hostCatSummary?.name ?? "Curriculum",
+            category_ancestors: [],
+            start_at: sDate.toISOString(),
+            end_at: eDate.toISOString(),
+            price_credits: priceCredits,
+            status: "open",
+            custom_meeting_url: customUrl.trim() || null,
+          };
+        });
+        setSlots((prev) =>
+          [...prev, ...newSlots].sort(
+            (a, b) => new Date(a.start_at).getTime() - new Date(b.start_at).getTime()
+          )
+        );
+      }
+
       toast.success(`Published ${data?.created_count ?? weeksCount} availability slot(s)!`);
-      setStartLocal("");
+      setStartLocal(defaultFutureLocalInput(24));
       setCustomUrl("");
       router.refresh();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not create slots.");
+      toast.error(getErrMsg(err, "Could not create slots."));
     } finally {
       setCreatingSlot(false);
     }
@@ -686,6 +757,7 @@ export function SessionsView({
                       <Input
                         id="slot-start"
                         type="datetime-local"
+                        min={defaultFutureLocalInput(1)}
                         value={startLocal}
                         onChange={(e) => setStartLocal(e.target.value)}
                       />

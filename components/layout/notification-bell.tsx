@@ -49,7 +49,15 @@ export function NotificationBell({ userId }: { userId: string }) {
         (payload) => {
           const next = payload.new as AppNotification;
           setItems((prev) => [next, ...prev.filter((n) => n.id !== next.id)].slice(0, 20));
-          toast.info(next.title);
+          toast(next.title, {
+            description: next.body || undefined,
+            action: next.link
+              ? {
+                  label: "Open",
+                  onClick: () => router.push(next.link!),
+                }
+              : undefined,
+          });
         }
       )
       .on(

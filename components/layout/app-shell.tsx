@@ -119,7 +119,7 @@ export function AppShell({
     };
   }, []);
 
-  // Track unread DM messages count for nav badge
+  // Track unread DM messages count for nav badge (updates live from any page)
   React.useEffect(() => {
     let mounted = true;
     const supabase = createClient();
@@ -139,12 +139,26 @@ export function AppShell({
         { event: "*", schema: "public", table: "dm_messages" },
         () => void fetchUnread()
       )
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "notifications",
+          filter: `user_id=eq.${profile.id}`,
+        },
+        (payload) => {
+          if ((payload.new as { type?: string })?.type === "dm_message") {
+            void fetchUnread();
+          }
+        }
+      )
       .subscribe();
     return () => {
       mounted = false;
       void supabase.removeChannel(ch);
     };
-  }, [profile.id]);
+  }, [profile.id, pathname]);
 
   const lvl = getLevelProgress(stats.xp);
 

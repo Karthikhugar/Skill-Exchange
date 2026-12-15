@@ -47,7 +47,7 @@ export default async function DoubtsPage() {
       .order("created_at", { ascending: false })
       .limit(100),
     supabase.from("doubt_answers").select("id, doubt_id"),
-    supabase.from("profiles").select("id, full_name, role"),
+    supabase.rpc("get_public_profiles", { p_ids: null }),
   ]);
 
   const rawDoubts = doubts ?? [];
@@ -58,7 +58,9 @@ export default async function DoubtsPage() {
   const catMap = indexCategories(cats);
 
   const nameMap = new Map<string, string>();
-  (profiles ?? []).forEach((p) => nameMap.set(p.id, p.full_name || "Learner"));
+  ((profiles ?? []) as { id: string; full_name: string }[]).forEach((p) =>
+    nameMap.set(p.id, p.full_name || "Learner")
+  );
 
   const ansCountMap = new Map<string, number>();
   (answers ?? []).forEach((a) => {

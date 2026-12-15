@@ -35,14 +35,14 @@ export default async function ReferralsPage() {
       .select("*")
       .eq("referrer_id", user.id)
       .order("created_at", { ascending: false }),
-    supabase.from("profiles").select("id, full_name, onboarded"),
+    supabase.rpc("get_public_profiles", { p_ids: null }),
   ]);
 
   const ruleMap = new Map(rules.map((r) => [r.key, Number(r.value)]));
   const profMap = new Map(
-    (profiles ?? []).map((p) => [
+    ((profiles ?? []) as { id: string; full_name: string }[]).map((p) => [
       p.id,
-      { name: p.full_name || "Learner", onboarded: Boolean(p.onboarded) },
+      { name: p.full_name || "Learner", onboarded: true },
     ])
   );
 

@@ -52,7 +52,7 @@ export default async function SessionsPage() {
       .select("*")
       .order("created_at", { ascending: false })
       .limit(100),
-    supabase.from("profiles").select("id, full_name, role"),
+    supabase.rpc("get_public_profiles", { p_ids: null }),
     supabase
       .from("videos")
       .select("id")
@@ -70,7 +70,9 @@ export default async function SessionsPage() {
   const catMap = indexCategories(cats);
 
   const nameMap = new Map<string, string>();
-  (profiles ?? []).forEach((p) => nameMap.set(p.id, p.full_name || "User"));
+  ((profiles ?? []) as { id: string; full_name: string }[]).forEach((p) =>
+    nameMap.set(p.id, p.full_name || "Member")
+  );
 
   const slotMap = new Map(rawSlots.map((s) => [s.id, s]));
 

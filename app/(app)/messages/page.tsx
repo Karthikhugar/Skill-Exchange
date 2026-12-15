@@ -50,25 +50,29 @@ export default async function MessagesPage() {
       .order("created_at", { ascending: true })
       .limit(500),
     supabase.from("dm_blocks").select("*"),
-    supabase
-      .from("profiles")
-      .select("id, full_name, role, accepting_chats"),
+    supabase.rpc("get_public_profiles", { p_ids: null }),
   ]);
 
   const ruleMap = new Map(rules.map((r) => [r.key, Number(r.value)]));
+  const typedProfiles = (profiles ?? []) as {
+    id: string;
+    full_name: string;
+    role: string;
+    accepting_chats: boolean;
+  }[];
   const profileMap = new Map(
-    (profiles ?? []).map((p) => [
+    typedProfiles.map((p) => [
       p.id,
       {
         id: p.id,
-        full_name: p.full_name || "User",
+        full_name: p.full_name || "Member",
         role: p.role,
         accepting_chats: p.accepting_chats ?? true,
       },
     ])
   );
 
-  const contributors = (profiles ?? [])
+  const contributors = typedProfiles
     .filter(
       (p) =>
         (p.role === "contributor" || p.role === "admin") &&
