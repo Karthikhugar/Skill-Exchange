@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { motion, useReducedMotion } from "framer-motion";
 import {
   ArrowLeft,
@@ -102,6 +103,7 @@ export function VideoDetailView({
   const [creditConfirmOpen, setCreditConfirmOpen] = React.useState(false);
   const [justUnlockedBanner, setJustUnlockedBanner] = React.useState(false);
 
+  const router = useRouter();
   const [playUrl, setPlayUrl] = React.useState<string | null>(null);
   const [loadingUrl, setLoadingUrl] = React.useState(false);
   const [urlError, setUrlError] = React.useState<string | null>(null);
@@ -896,6 +898,47 @@ export function VideoDetailView({
                   </p>
                 </div>
               </div>
+
+              {video.uploader_id !== userId && (
+                <div className="pt-1 space-y-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="w-full"
+                    onClick={async () => {
+                      if (
+                        !window.confirm(
+                          "Unlock a 30-day direct chat pass with this contributor (100 credits held in escrow; full refund if unreplied in 72h)?"
+                        )
+                      ) {
+                        return;
+                      }
+                      const supabase = createClient();
+                      const { data, error } = await supabase.rpc("unlock_chat", {
+                        p_contributor_id: video.uploader_id,
+                      });
+                      if (error) {
+                        if (/already have an active chat pass/i.test(error.message)) {
+                          router.push("/messages");
+                        } else {
+                          toast.error(error.message);
+                        }
+                        return;
+                      }
+                      toast.success("Chat pass unlocked!");
+                      router.push(
+                        data?.thread_id
+                          ? `/messages?thread=${data.thread_id}`
+                          : "/messages"
+                      );
+                    }}
+                  >
+                    <MessageSquare className="h-3.5 w-3.5" />
+                    Chat with contributor
+                  </Button>
+                </div>
+              )}
             </CardContent>
           </Card>
 

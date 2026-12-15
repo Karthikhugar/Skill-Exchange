@@ -19,6 +19,7 @@ import {
   LayoutDashboard,
   ListVideo,
   LogOut,
+  Mail,
   Medal,
   MessageSquare,
   Search,
@@ -74,6 +75,7 @@ export function AppShell({
   const [paletteOpen, setPaletteOpen] = React.useState(false);
   const [signingOut, setSigningOut] = React.useState(false);
   const [stats, setStats] = React.useState<UserStats>(initialStats);
+  const [unreadDmCount, setUnreadDmCount] = React.useState(0);
   const { canInstall, installing, promptInstall } = usePwaInstall();
   const { t } = useT();
 
@@ -112,6 +114,33 @@ export function AppShell({
     };
   }, []);
 
+  // Track unread DM messages count for nav badge
+  React.useEffect(() => {
+    let mounted = true;
+    const supabase = createClient();
+    const fetchUnread = async () => {
+      const { count } = await supabase
+        .from("dm_messages")
+        .select("id", { count: "exact", head: true })
+        .neq("sender_id", profile.id)
+        .is("read_at", null);
+      if (mounted && typeof count === "number") setUnreadDmCount(count);
+    };
+    void fetchUnread();
+    const ch = supabase
+      .channel(`nav_dm_unread_${profile.id}`)
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "dm_messages" },
+        () => void fetchUnread()
+      )
+      .subscribe();
+    return () => {
+      mounted = false;
+      void supabase.removeChannel(ch);
+    };
+  }, [profile.id]);
+
   const lvl = getLevelProgress(stats.xp);
 
   const canUpload =
@@ -124,6 +153,12 @@ export function AppShell({
       { label: t("nav.library"), href: "/library", icon: Compass },
       { label: t("nav.doubts"), href: "/doubts", icon: HelpCircle },
       { label: t("nav.sessions"), href: "/sessions", icon: Calendar },
+      {
+        label: t("nav.messages"),
+        href: "/messages",
+        icon: Mail,
+        badge: unreadDmCount > 0 ? String(unreadDmCount) : undefined,
+      },
       { label: t("nav.tests"), href: "/tests", icon: Award },
       { label: t("nav.wallet"), href: "/wallet", icon: Wallet },
       { label: t("nav.achievements"), href: "/achievements", icon: Medal },
@@ -148,7 +183,7 @@ export function AppShell({
     }
     base.push({ label: t("nav.profile"), href: "/profile", icon: User });
     return base;
-  }, [canUpload, showAdminNav, t]);
+  }, [canUpload, showAdminNav, t, unreadDmCount]);
 
   const mobileNavItems: NavItem[] = React.useMemo(() => {
     const items: NavItem[] = [
@@ -156,6 +191,12 @@ export function AppShell({
       { label: t("nav.library"), href: "/library", icon: Compass },
       { label: t("nav.doubts"), href: "/doubts", icon: HelpCircle },
       { label: t("nav.sessions"), href: "/sessions", icon: Calendar },
+      {
+        label: t("nav.messages"),
+        href: "/messages",
+        icon: Mail,
+        badge: unreadDmCount > 0 ? String(unreadDmCount) : undefined,
+      },
       { label: t("nav.tests"), href: "/tests", icon: Award },
       { label: t("nav.wallet"), href: "/wallet", icon: Wallet },
     ];

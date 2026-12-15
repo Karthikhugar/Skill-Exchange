@@ -12,6 +12,7 @@ import {
   ClipboardCheck,
   Coins,
   FileBadge2,
+  Flag,
   HelpCircle,
   Shield,
   ShieldAlert,
@@ -42,6 +43,7 @@ export function AdminNav({
     { label: "Credits", href: "/admin/credits", icon: Coins },
     { label: "Doubts", href: "/admin/doubts", icon: HelpCircle },
     { label: "Sessions", href: "/admin/sessions", icon: Calendar },
+    { label: "Chat Reports", href: "/admin/chat-reports", icon: Flag },
     { label: "Certificates", href: "/admin/certificates", icon: FileBadge2 },
     {
       label: "Fraud",
