@@ -28,9 +28,11 @@ export function AuthSplitForm({ mode }: { mode: "login" | "signup" }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const nextPath = searchParams.get("next");
+  const initialRef = (searchParams.get("ref") || "").trim().toUpperCase().slice(0, 8);
   const { t } = useT();
 
   const [fullName, setFullName] = React.useState("");
+  const [referralCode, setReferralCode] = React.useState(initialRef);
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
   const [showPassword, setShowPassword] = React.useState(false);
@@ -149,12 +151,23 @@ export function AuthSplitForm({ mode }: { mode: "login" | "signup" }) {
         router.push(data.redirectTo || "/dashboard");
         router.refresh();
       } else {
+        const cleanRef = referralCode.trim().toUpperCase();
+        if (cleanRef && typeof window !== "undefined") {
+          try {
+            window.localStorage.setItem("skillexchange_pending_ref", cleanRef);
+          } catch {
+            // ignore storage errors
+          }
+        }
         const supabase = createClient();
         const { data, error } = await supabase.auth.signUp({
           email: email.trim(),
           password,
           options: {
-            data: { full_name: fullName.trim() },
+            data: {
+              full_name: fullName.trim(),
+              ...(cleanRef ? { referral_code: cleanRef } : {}),
+            },
             emailRedirectTo: buildSiteUrl("/auth/callback"),
           },
         });
@@ -265,6 +278,22 @@ export function AuthSplitForm({ mode }: { mode: "login" | "signup" }) {
                     {fieldErrors.fullName}
                   </p>
                 )}
+              </div>
+            )}
+
+            {mode === "signup" && (
+              <div className="space-y-1.5">
+                <Label htmlFor="ref-code">Referral code (optional)</Label>
+                <Input
+                  id="ref-code"
+                  value={referralCode}
+                  onChange={(e) =>
+                    setReferralCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8))
+                  }
+                  placeholder="8-character invite code"
+                  maxLength={8}
+                  className="font-mono uppercase tracking-wider"
+                />
               </div>
             )}
 

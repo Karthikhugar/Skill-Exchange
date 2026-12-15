@@ -110,6 +110,30 @@ export function OnboardingWizard({
         .eq("id", profile.id);
       if (profErr) throw profErr;
 
+      // Claim optional referral code passed via ?ref=CODE during signup
+      try {
+        const {
+          data: { user: authUser },
+        } = await supabase.auth.getUser();
+        const storedRef =
+          typeof window !== "undefined"
+            ? window.localStorage.getItem("skillexchange_pending_ref")
+            : null;
+        const pendingCode = String(
+          authUser?.user_metadata?.referral_code || storedRef || ""
+        )
+          .trim()
+          .toUpperCase();
+        if (pendingCode.length === 8) {
+          await supabase.rpc("claim_referral", { p_code: pendingCode });
+          if (typeof window !== "undefined") {
+            window.localStorage.removeItem("skillexchange_pending_ref");
+          }
+        }
+      } catch {
+        // Non-blocking: invalid/duplicate referral never blocks onboarding
+      }
+
       setCelebrating(true);
       toast.success("You're all set! Welcome to SkillExchange.");
       setTimeout(() => {
