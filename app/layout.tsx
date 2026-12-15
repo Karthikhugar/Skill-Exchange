@@ -1,40 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import {
-  DM_Sans,
-  Noto_Sans_Devanagari,
-  Noto_Sans_Kannada,
-  Nunito,
-} from "next/font/google";
 import { AppProviders } from "@/components/providers/app-providers";
 import "./globals.css";
-
-const dmSans = DM_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-dm-sans",
-  display: "swap",
-});
-
-const nunito = Nunito({
-  subsets: ["latin"],
-  weight: ["700", "800", "900"],
-  variable: "--font-nunito",
-  display: "swap",
-});
-
-const notoDevanagari = Noto_Sans_Devanagari({
-  subsets: ["devanagari"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-noto-devanagari",
-  display: "swap",
-});
-
-const notoKannada = Noto_Sans_Kannada({
-  subsets: ["kannada"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-noto-kannada",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: {
@@ -98,12 +64,19 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={`${dmSans.variable} ${nunito.variable} ${notoDevanagari.variable} ${notoKannada.variable}`}
-      suppressHydrationWarning
-    >
-      <head suppressHydrationWarning />
+    <html lang="en" suppressHydrationWarning>
+      <head suppressHydrationWarning>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+          rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossOrigin="anonymous"
+        />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Nunito:wght@700;800;900&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Kannada:wght@400;500;600;700&display=swap"
+        />
+      </head>
       <body
         suppressHydrationWarning
         className="min-h-screen text-foreground font-sans antialiased selection:bg-indigo-500/25"
