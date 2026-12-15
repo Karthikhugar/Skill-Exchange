@@ -51,6 +51,12 @@ const TX_TYPE_LABELS: Record<CreditTxType, string> = {
   unlock_spend: "Lesson Unlock",
   uploader_earning: "Teaching Earning",
   purchase: "Credit Pack Purchase",
+  escrow_hold: "Escrow Hold",
+  escrow_refund: "Escrow Refund",
+  bounty_payout: "Doubt Bounty Payout",
+  session_payout: "1:1 Session Payout",
+  chat_payout: "Chat Pass Payout",
+  referral_reward: "Referral Reward",
 };
 
 const PACKS = [

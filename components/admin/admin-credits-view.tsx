@@ -19,6 +19,12 @@ const TX_LABELS: Record<CreditTxType, string> = {
   unlock_spend: "Unlock Spend",
   uploader_earning: "Uploader Earning",
   purchase: "Purchase",
+  escrow_hold: "Escrow Hold",
+  escrow_refund: "Escrow Refund",
+  bounty_payout: "Bounty Payout",
+  session_payout: "Session Payout",
+  chat_payout: "Chat Payout",
+  referral_reward: "Referral Reward",
 };
 
 const PAGE_SIZE = 12;

@@ -14,11 +14,18 @@ export default async function AdminPage() {
     { data: videos },
     { data: attempts },
     { data: txs },
+    { data: lastMaintRow },
   ] = await Promise.all([
     supabase.from("profiles").select("id, created_at").order("created_at"),
     supabase.from("videos").select("id, status, kind"),
     supabase.from("attempts").select("id, status, passed"),
     supabase.from("credit_transactions").select("amount, type, status"),
+    supabase
+      .from("maintenance_runs")
+      .select("ran_at")
+      .order("ran_at", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
   ]);
 
   const allProfiles = profiles ?? [];
@@ -116,6 +123,7 @@ export default async function AdminPage() {
       { name: "Pending", value: pendingExpCount },
     ],
     passRatePct,
+    lastMaintenanceAt: lastMaintRow?.ran_at ?? null,
   };
 
   return <AdminOverviewView data={data} />;

@@ -3,7 +3,9 @@
 import * as React from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { ArrowRight, ClipboardCheck, Coins, Film, Users } from "lucide-react";
+import { ArrowRight, ClipboardCheck, Coins, Film, RefreshCw, Users } from "lucide-react";
+import { toast } from "sonner";
+import { createClient } from "@/lib/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/input";
@@ -39,9 +41,31 @@ export interface AdminOverviewData {
   creditsByType: { name: string; issued: number; spent: number }[];
   testOutcomes: { name: string; value: number }[];
   passRatePct: number;
+  lastMaintenanceAt?: string | null;
 }
 
 export function AdminOverviewView({ data }: { data: AdminOverviewData }) {
+  const [runningMaint, setRunningMaint] = React.useState(false);
+  const [lastMaint, setLastMaint] = React.useState<string | null>(
+    data.lastMaintenanceAt ?? null
+  );
+
+  const handleRunMaintenance = async () => {
+    setRunningMaint(true);
+    try {
+      const supabase = createClient();
+      const { data: res, error } = await supabase.rpc("run_maintenance", {
+        p_source: "admin",
+      });
+      if (error) throw error;
+      setLastMaint(res?.ran_at ?? new Date().toISOString());
+      toast.success("Maintenance job completed cleanly.");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Maintenance failed.");
+    } finally {
+      setRunningMaint(false);
+    }
+  };
   return (
     <PageMotion className="space-y-6">
       <StaggerGrid className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -132,7 +156,7 @@ export function AdminOverviewView({ data }: { data: AdminOverviewData }) {
 
       <AdminOverviewCharts data={data} />
 
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <Button size="sm" asChild>
           <Link href="/admin/review">Process review queue</Link>
         </Button>
@@ -142,6 +166,21 @@ export function AdminOverviewView({ data }: { data: AdminOverviewData }) {
         <Button size="sm" variant="outline" asChild>
           <Link href="/admin/credits">Tune credit rules</Link>
         </Button>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          loading={runningMaint}
+          onClick={handleRunMaintenance}
+        >
+          <RefreshCw className="h-3.5 w-3.5" />
+          Run maintenance
+        </Button>
+        {lastMaint && (
+          <span className="text-xs text-muted-foreground">
+            Last run: {new Date(lastMaint).toLocaleString()}
+          </span>
+        )}
       </div>
     </PageMotion>
   );

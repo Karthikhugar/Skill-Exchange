@@ -18,7 +18,13 @@ export type CreditTxType =
   | "upload_reward"
   | "unlock_spend"
   | "uploader_earning"
-  | "purchase";
+  | "purchase"
+  | "escrow_hold"
+  | "escrow_refund"
+  | "bounty_payout"
+  | "session_payout"
+  | "chat_payout"
+  | "referral_reward";
 export type CreditTxStatus = "held" | "released" | "frozen";
 
 export interface Profile {
@@ -133,6 +139,29 @@ export interface CreditTransaction {
   type: CreditTxType;
   status: CreditTxStatus;
   ref_id: string | null;
+  created_at: string;
+}
+
+export interface CreditEscrow {
+  id: string;
+  kind: "doubt" | "session" | "chat_pass";
+  ref_id: string;
+  payer_id: string;
+  payee_id: string | null;
+  amount: number;
+  status: "held" | "released" | "refunded";
+  created_at: string;
+  resolved_at: string | null;
+}
+
+export interface AppNotification {
+  id: string;
+  user_id: string;
+  type: string;
+  title: string;
+  body: string;
+  link: string | null;
+  read_at: string | null;
   created_at: string;
 }
 

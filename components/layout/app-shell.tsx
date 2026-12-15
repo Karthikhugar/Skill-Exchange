@@ -33,6 +33,7 @@ import { cn, getInitials, getLevelProgress, ROLE_LABELS } from "@/lib/utils";
 import { BrandLogo, ThemeToggle } from "@/components/shared/brand-logo";
 import { LanguageSwitcher } from "@/components/shared/language-switcher";
 import { CommandPalette } from "@/components/shared/command-palette";
+import { NotificationBell } from "@/components/layout/notification-bell";
 import { AssistantDrawerProvider } from "@/components/assistant/assistant-context";
 import { usePwaInstall } from "@/components/pwa/pwa-provider";
 import { useT } from "@/components/providers/i18n-provider";
@@ -385,6 +386,7 @@ export function AppShell({
                     <span className="hidden sm:inline">{t("nav.installApp")}</span>
                   </Button>
                 )}
+                <NotificationBell userId={profile.id} />
                 <LanguageSwitcher compact />
                 <ThemeToggle />
               </div>
