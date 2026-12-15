@@ -54,7 +54,7 @@ export function LibraryView({
     React.useState<SelectedCategorySummary | null>(null);
   const [selectedLanguage, setSelectedLanguage] = React.useState<string>("All");
   const [minRating, setMinRating] = React.useState<number>(0);
-  const [sortBy, setSortBy] = React.useState<SortMode>("credibility");
+  const [sortBy, setSortBy] = React.useState<SortMode>("newest");
   const [searchInput, setSearchInput] = React.useState<string>("");
   const [debouncedSearch, setDebouncedSearch] = React.useState<string>("");
   const [page, setPage] = React.useState<number>(1);
