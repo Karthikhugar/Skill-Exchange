@@ -14,6 +14,7 @@ import {
   Download,
   FileBadge2,
   Flame,
+  HelpCircle,
   LayoutDashboard,
   ListVideo,
   LogOut,
@@ -120,6 +121,7 @@ export function AppShell({
     const base: NavItem[] = [
       { label: t("nav.dashboard"), href: "/dashboard", icon: LayoutDashboard },
       { label: t("nav.library"), href: "/library", icon: Compass },
+      { label: t("nav.doubts"), href: "/doubts", icon: HelpCircle },
       { label: t("nav.tests"), href: "/tests", icon: Award },
       { label: t("nav.wallet"), href: "/wallet", icon: Wallet },
       { label: t("nav.achievements"), href: "/achievements", icon: Medal },
@@ -150,6 +152,7 @@ export function AppShell({
     const items: NavItem[] = [
       { label: t("nav.home"), href: "/dashboard", icon: LayoutDashboard },
       { label: t("nav.library"), href: "/library", icon: Compass },
+      { label: t("nav.doubts"), href: "/doubts", icon: HelpCircle },
       { label: t("nav.tests"), href: "/tests", icon: Award },
       { label: t("nav.wallet"), href: "/wallet", icon: Wallet },
     ];
